@@ -1,17 +1,53 @@
 \secnumbersection{MARCO CONCEPTUAL Y ESTADO DEL ARTE}
 
 \subsection{Gobernanza, Riesgo y Cumplimiento (GRC) en Ciberseguridad}
+
+Definición conceptual del enfoque GRC y su articulación con los sistemas de gestión de seguridad de la información.
+
 \subsubsection{Ciclo de Vida del Cumplimiento Normativo y Gestión de Controles}
+
+Explicación de las etapas del ciclo de cumplimiento, desde la identificación de fuentes normativas hasta la ejecución, verificación con evidencias y autoevaluación periódica de controles.
+
 \subsubsection{Estándares de Respuesta a Incidentes y Reportabilidad}
 
-\subsection{Arquitecturas de Software Modulares y Expandibles}
+Revisión de las buenas prácticas para la gestión del ciclo de vida de incidentes de seguridad, el registro de indicadores de compromiso (IoC) y el uso de formatos estructurados legibles (como Markdown) para reportes técnicos.
+
+\subsection{Arquitecturas de Software Modulares, Colaborativas y Versionables}
+
+Fundamentos del diseño de sistemas de información orientados a la mantenibilidad, la colaboración entre múltiples actores y la evolución controlada en el tiempo.
+
 \subsubsection{Desacoplamiento Cliente-Servidor y APIs RESTful}
-\subsubsection{Estrategias de Evolución de Esquemas y Versionamiento de Datos}
+
+Explicación de los principios de separación de responsabilidades entre aplicaciones de página única (SPA) y servicios backend expuestos mediante interfaces RESTful.
+
+\subsubsection{Estrategias de Control de Versiones, Evolución de Esquemas y Despliegue}
+
+Revisión de mecanismos para gestionar versiones de código y datos mediante repositorios distribuidos, migraciones declarativas de bases de datos y automatización de despliegues y reversiones (\textit{rollback}).
+
+\subsubsection{Sistemas Colaborativos y Flujos de Trabajo Multi-usuario}
+
+Conceptos clave sobre coordinación en sistemas multi-usuario, segregación de funciones, flujos de revisión cruzada y notificaciones orientadas a eventos.
 
 \subsection{Modelos de Control de Acceso en Sistemas Empresariales}
+
+Panorama de los paradigmas de autorización utilizados para proteger recursos y operaciones en aplicaciones corporativas.
+
 \subsubsection{De ACL y RBAC Tradicional a Control Basado en Políticas (PBAC)}
+
+Comparación conceptual entre listas de control de acceso (ACL), roles estáticos (RBAC) y modelos dinámicos basados en agrupación de capacidades atómicas (\textit{Policies}).
+
 \subsubsection{Autenticación sin Estado (JWT) y Autorización en Tiempo Real}
 
-\subsection{Integridad Criptográfica en Bitácoras de Auditoría}
+Explicación del funcionamiento de tokens firmados (JWT) para la gestión de sesiones y el compromiso técnico de validar permisos vigentes contra la base de datos en cada petición.
+
+\subsection{Integridad de Datos en Bitácoras de Auditoría}
+
+Fundamentos teóricos sobre la protección de registros históricos frente a modificaciones no autorizadas.
+
 \subsubsection{Funciones Hash Criptográficas (SHA-256) y Registros \textit{Append-Only}}
-\subsubsection{Encadenamiento de Bloques (\textit{Hash Chains}) vs. \textit{Blockchain} Distribuida}
+
+Definición de las propiedades de resistencia a colisiones y efecto avalancha de SHA-256, junto con el patrón de almacenamiento de solo escritura (\textit{append-only}).
+
+\subsubsection{Encadenamiento de Hashes (\textit{Hash Chains}) para Detección de Manipulación}
+
+Explicación matemática y estructural de cómo el encadenamiento secuencial de hashes permite detectar cualquier alteración o eliminación de registros (\textit{tamper-evidence}) y habilitar su verificación externa.

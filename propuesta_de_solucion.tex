@@ -1,26 +1,91 @@
 \secnumbersection{PROPUESTA DE SOLUCIÓN Y DISEÑO ARQUITECTÓNICO}
 
+\subsection{Requerimientos y Delimitación del Alcance de la Solución}
+
+Introducción a la especificación técnica derivada de las problemáticas de industria identificadas en el primer capítulo.
+
+\subsubsection{Requerimientos Funcionales y No Funcionales}
+
+Listado y categorización de los requerimientos funcionales (gestión normativa, árbol de controles, incidentes ANCI, permisos y bitácora) y no funcionales (integridad, auditabilidad, expandibilidad y operación autónoma).
+
+\subsubsection{Delimitación del Alcance: Funcionalidades Implementadas y Descartadas}
+
+Detalle de las funcionalidades incluidas en el alcance del sistema y justificación técnica de los elementos excluidos (integración SIEM en tiempo real, módulos de derechos ARCO y MFA) para priorizar la autonomía operativa en modo aislado.
+
 \subsection{Metodología de Desarrollo e Ingeniería Aplicada}
-\subsubsection{Enfoque Iterativo Guiado por Pruebas de Concepto (PoC)}
-\subsubsection{Impacto de las Mecánicas de Ingeniería en el Diseño}
+
+\subsubsection{Enfoque Iterativo}
+
+Descripción de la estrategia de desarrollo incremental basada en iteraciones sucesivas y validación temprana de riesgos técnicos mediante prototipos funcionales antes de consolidar la arquitectura definitiva.
 
 \subsection{Decisiones Tecnológicas y Análisis de Compromisos (\textit{Trade-offs})}
+
+Justificación de la selección tecnológica evaluando alternativas descartadas y compromisos asumidos en cada capa del sistema.
+
 \subsubsection{Selección del \textit{Framework} Backend: NestJS frente a Alternativas}
+
+Argumentación de la elección de NestJS y TypeScript por su arquitectura modular, inyección de dependencias y soporte nativo para \textit{Guards} transversales frente a enfoques minimalistas como Express.
+
 \subsubsection{Estrategia de Persistencia: MySQL y Prisma ORM frente a NoSQL}
+
+Fundamentación del uso de una base de datos relacional con transacciones ACID e integridad referencial estricta combinada con Prisma ORM frente a bases de datos documentales NoSQL.
+
 \subsubsection{Arquitectura Frontend: React, TypeScript y Material UI}
 
-\subsection{Arquitectura General del Sistema}
-\subsubsection{Vista Lógica y de Capas}
-\subsubsection{Modelo de Datos Relacional Expandible (ERD)}
-\subsubsection{Estrategia de Inmutabilidad y Preservación Forense}
+Explicación de las decisiones en la capa de presentación para garantizar tipado compartido, consistencia visual empresarial y renderizado condicional según permisos.
 
-\subsection{Diseño del Sistema Expandible}
+\subsubsection{Gestión de Versiones y Repositorios como Fuentes de Verdad}
+
+Descripción de cómo se vincula el control de versiones del código con el versionamiento de esquemas mediante migraciones encadenadas y el uso de repositorios Git como fuentes de verdad para datos normativos.
+
+\subsection{Diseño del Sistema Expandible y Mecanismos de Operación}
+
+Detalle de los patrones de diseño implementados para permitir que el sistema crezca en módulos, reglas y usuarios sin comprometer su estabilidad.
+
 \subsubsection{Modelado Recursivo de Árboles de Evaluación}
+
+Explicación del diseño de la entidad autorreferenciada de hitos, la evaluación booleana recursiva mediante operadores lógicos (\texttt{AND}/\texttt{OR}) y el flujo de doble validación (ejecución frente a verificación).
+
 \subsubsection{Motor de Sincronización Desacoplada con Repositorios Oficiales}
+
+Descripción del mecanismo de consulta, comparación de diferencias (\textit{diffing}) e importación controlada de leyes y controles desde repositorios externos de datos abiertos manteniendo la operación local sin conexión.
+
 \subsubsection{Arquitectura de Permisos Granulares (\textit{Policies})}
-\subsubsection{Mecanismo Transparente de Auditoría Criptográfica}
+
+Explicación del modelo de capacidades atómicas persistentes en base de datos y su aplicación sincronizada entre los \textit{Guards} del backend y los \textit{hooks} de interfaz en el frontend.
+
+\subsubsection{Mecanismo Transparente de Auditoría Asegurada}
+
+Detalle de la interceptación automática de eventos mediante extensiones del cliente Prisma (\texttt{\$extends}) para calcular el \textit{payload} canónico y encadenar el hash SHA-256 sin acoplar lógica de auditoría en cada servicio.
+
+\subsubsection{Trazabilidad Forense y Preservación Histórica de Datos}
+
+Explicación de las políticas de borrado lógico (\texttt{isActive}), reglas de integridad referencial (\texttt{SetNull} frente a \texttt{Cascade}) y cálculo de diferencias entre estados para preservar evidencia histórica.
 
 \subsection{Desafíos Técnicos de la Expandibilidad y Resoluciones}
+
+Síntesis de los principales obstáculos de ingeniería surgidos al diseñar un sistema extensible y cómo fueron resueltos.
+
 \subsubsection{Desafío 1: Idempotencia e Integridad al Sincronizar Fuentes Externas}
+
+Explicación de cómo se evitó la duplicidad de registros y la sobrescritura destructiva separando el dominio de leyes oficiales del de normas internas.
+
 \subsubsection{Desafío 2: Evolución de Esquemas sin Pérdida de Datos en Producción}
-\subsubsection{Desafío 3: Determinismo Criptográfico en Bases de Datos Relacionales}
+
+Descripción de la estrategia de migraciones ordenadas y generación automática de respaldos preventivos previos a cada actualización de versión.
+
+\subsubsection{Desafío 3: Determinismo en el Cálculo de Hashes sobre Bases de Datos Relacionales}
+
+Explicación de la normalización de marcas de tiempo ISO-8601 y la serialización canónica de campos nulos para evitar falsos positivos al recalcular hashes desde MySQL.
+
+\subsection{Arquitectura General del Sistema}
+
+Consolidación visual y estructural de todas las decisiones de diseño expuestas a lo largo del capítulo.
+
+\subsubsection{Vista Lógica y de Capas}
+
+Descripción del diagrama general de arquitectura que integra la capa de presentación, seguridad, lógica de negocio, interceptores de persistencia y almacenamiento físico.
+
+\subsubsection{Modelo de Datos Relacional Expandible (ERD)}
+
+Presentación y explicación del diagrama Entidad-Relación completo, destacando el acoplamiento de entidades transversales (archivos adjuntos, comentarios, notificaciones y bitácora) con los módulos principales.

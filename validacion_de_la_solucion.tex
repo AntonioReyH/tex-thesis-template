@@ -1,18 +1,39 @@
 \secnumbersection{VALIDACIÓN DE LA SOLUCIÓN}
 
-\subsection{Implementación Final de los Flujos Críticos}
-\subsubsection{Flujo de Gestión Documental y Visor Integrado}
-\subsubsection{Flujo de Evaluación de Controles y Notificaciones Cruzadas}
-\subsubsection{Flujo de Gestión de Incidentes y Generación de Reportes ANCI}
-\subsubsection{Flujo de Control de Acceso Dinámico y Auditoría Encadenada}
+\subsection{Implementación de los Flujos Críticos y Resultados de Validación}
 
-\subsection{Automatización de Despliegue y Ciclo de Vida (\texttt{deploy.sh})}
-\subsubsection{Asistente de Configuración Inicial e Instalación Limpia}
-\subsubsection{Actualizaciones Encadenadas, \textit{Snapshots} Atómicos y \textit{Rollback}}
+Introducción a la materialización funcional de la arquitectura propuesta y a la estrategia de validación integrada por flujo operacional.
 
-\subsection{Plan y Ejecución de Pruebas de Validación}
-\subsubsection{Validación de Control de Acceso por Políticas (RBAC/PBAC)}
-\subsubsection{Validación Forense de Integridad Criptográfica (\textit{Tamper Detection})}
-\subsubsection{Validación de Continuidad Operativa (\textit{Upgrade} y \textit{Rollback})}
+\subsubsection{Gestión Documental, Sincronización Oficial y Visor Integrado}
+
+Descripción de la implementación del flujo de sincronización normativa, carga física de documentos PDF, versionamiento lógico y validación de previsualización sin descarga.
+
+\subsubsection{Evaluación Jerárquica de Controles y Flujo Colaborativo de Verificación}
+
+Presentación de la construcción de árboles de hitos, cálculo automático de estados, notificaciones cruzadas entre ejecutores y revisores, y verificación de consistencia lógica.
+
+\subsubsection{Gestión de Incidentes y Generación de Reportes ANCI}
+
+Descripción de la automatización de estados según el avance del plan de mitigación y validación de la exportación de reportes técnicos estandarizados en formato Markdown.
+
+\subsubsection{Control de Acceso Dinámico por Políticas y Pruebas de Autorización}
+
+Presentación del flujo de autenticación JWT, asignación de políticas y resultados de las pruebas de bloqueo en API (código HTTP 403) y ocultamiento en interfaz con distintos perfiles de usuario.
+
+\subsubsection{Bitácora Encadenada y Validación Forense de Integridad}
+
+Descripción del verificador de cadena SHA-256, el \textit{endpoint} público de auditoría y los resultados de las pruebas de alteración directa de registros en base de datos y verificación externa sobre archivos CSV.
+
+\subsection{Automatización de Despliegue, Respaldos y Ciclo de Vida}
+
+\subsubsection{Configuración Inicial e Instalación Limpia}
+
+Descripción del flujo automatizado de inicialización del entorno, generación de variables de configuración, ejecución de migraciones y poblamiento base de perfiles y políticas.
+
+\subsubsection{Actualizaciones Encadenadas, \textit{Snapshots} Atómicos y Validación de \textit{Rollback}}
+
+Explicación del empaquetado conjunto de base de datos MySQL y archivos físicos adjuntos, junto con las pruebas de actualización sin pérdida de datos y reversión completa tras fallos simulados.
 
 \subsection{Evaluación de Cumplimiento de Requerimientos}
+
+Presentación y análisis de la matriz de trazabilidad que contrasta los requerimientos funcionales y no funcionales definidos en el Capítulo 3 con los resultados obtenidos en las pruebas.
