@@ -2,90 +2,150 @@
 
 \subsection{Requerimientos y Delimitación del Alcance de la Solución}
 
-Introducción a la especificación técnica derivada de las problemáticas de industria identificadas en el primer capítulo.
+Introducción a la especificación técnica de la plataforma, vinculando las problemáticas de industria diagnosticadas en el primer capítulo con las capacidades que debe proveer el sistema.
+
+Explicación del criterio de priorización empleado para definir qué procesos críticos de cumplimiento y respuesta a incidentes se resuelven en esta solución.
 
 \subsubsection{Requerimientos Funcionales y No Funcionales}
 
-Listado y categorización de los requerimientos funcionales (gestión normativa, árbol de controles, incidentes ANCI, permisos y bitácora) y no funcionales (integridad, auditabilidad, expandibilidad y operación autónoma).
+Especificación de los requerimientos funcionales del sistema, abarcando la gestión centralizada de fuentes normativas, el seguimiento jerárquico de controles, la gestión de incidentes con generación de reportes ANCI, la administración dinámica de usuarios y políticas, y la consulta de bitácoras.
+
+Especificación de los requerimientos no funcionales críticos que condicionan el diseño arquitectónico: integridad y trazabilidad histórica de registros, segregación estricta de privilegios, extensibilidad modular y capacidad de operación autónoma sin conexión permanente a internet.
+
+Presentación tabular o estructurada de los identificadores de requerimiento para facilitar su posterior verificación durante la etapa de validación.
 
 \subsubsection{Delimitación del Alcance: Funcionalidades Implementadas y Descartadas}
 
-Detalle de las funcionalidades incluidas en el alcance del sistema y justificación técnica de los elementos excluidos (integración SIEM en tiempo real, módulos de derechos ARCO y MFA) para priorizar la autonomía operativa en modo aislado.
+Detalle de las capacidades incluidas dentro del límite del proyecto, enfatizando la cobertura completa del ciclo documental, la evaluación lógica de controles, el flujo colaborativo de revisión y la verificación externa de registros.
 
-\subsection{Metodología de Desarrollo e Ingeniería Aplicada}
+Identificación de las funcionalidades deliberadamente excluidas del alcance actual —tales como la integración en tiempo real con plataformas SIEM, la gestión de derechos ARCO sobre datos personales y la autenticación multifactor (MFA)— junto con su justificación técnica.
 
-\subsubsection{Enfoque Iterativo}
+Argumentación de cómo esta delimitación permite mantener una arquitectura autocontenida ("modo isla"), evitando dependencias externas críticas y asegurando la operatividad continua en redes aisladas o restringidas.
 
-Descripción de la estrategia de desarrollo incremental basada en iteraciones sucesivas y validación temprana de riesgos técnicos mediante prototipos funcionales antes de consolidar la arquitectura definitiva.
+\subsection{Metodología de Desarrollo}
+
+\subsubsection{Enfoque Iterativo e Incremental}
+
+Descripción del proceso de desarrollo estructurado en ciclos iterativos, donde cada incremento añade capacidades funcionales completas sobre una base estable y verificada.
+
+Explicación de cómo la construcción temprana de prototipos acotados permitió validar riesgos técnicos —específicamente la sincronización con repositorios Git y el versionamiento de esquemas de base de datos— antes de consolidar la arquitectura definitiva.
+
+Detalle de la estrategia de refinamiento continuo del modelo de datos y de los mecanismos de seguridad a medida que se incorporaron nuevos requerimientos de trazabilidad y colaboración.
 
 \subsection{Decisiones Tecnológicas y Análisis de Compromisos (\textit{Trade-offs})}
 
-Justificación de la selección tecnológica evaluando alternativas descartadas y compromisos asumidos en cada capa del sistema.
+Introducción al proceso de selección del conjunto tecnológico, explicando cómo cada elección responde a compromisos explícitos entre mantenibilidad, rigor de tipado, consistencia de datos y facilidad de despliegue.
 
-\subsubsection{Selección del \textit{Framework} Backend: NestJS frente a Alternativas}
+\subsubsection{Selección del \textit{Framework} Backend: NestJS y TypeScript}
 
-Argumentación de la elección de NestJS y TypeScript por su arquitectura modular, inyección de dependencias y soporte nativo para \textit{Guards} transversales frente a enfoques minimalistas como Express.
+Fundamentación de la elección de NestJS sobre Node.js como entorno de ejecución del servidor, destacando su arquitectura modular inspirada en principios de inyección de dependencias.
 
-\subsubsection{Estrategia de Persistencia: MySQL y Prisma ORM frente a NoSQL}
+Análisis comparativo frente a alternativas minimalistas (como Express sin estructura impuesta), justificando cómo la organización en módulos, controladores, servicios y \textit{Guards} transversales reduce el acoplamiento a medida que el sistema crece.
 
-Fundamentación del uso de una base de datos relacional con transacciones ACID e integridad referencial estricta combinada con Prisma ORM frente a bases de datos documentales NoSQL.
+Evaluación del aporte de TypeScript en el backend para garantizar contratos de datos estrictos entre la capa de transporte HTTP y la lógica de negocio.
+
+\subsubsection{Estrategia de Persistencia: MySQL y Prisma ORM}
+
+Argumentación de la elección de un motor relacional (MySQL) frente a bases de datos documentales NoSQL, priorizando las transacciones ACID, la consistencia fuerte y la integridad referencial entre normas, controles, hitos e incidentes.
+
+Explicación del uso de Prisma ORM como capa de acceso a datos, destacando la generación automática de tipos estáticos a partir de un esquema declarativo centralizado (\texttt{schema.prisma}).
+
+Análisis del compromiso asumido entre la rigidez estructural del esquema relacional y la seguridad operacional que brindan las migraciones versionadas frente a cambios accidentales en producción.
 
 \subsubsection{Arquitectura Frontend: React, TypeScript y Material UI}
 
-Explicación de las decisiones en la capa de presentación para garantizar tipado compartido, consistencia visual empresarial y renderizado condicional según permisos.
+Justificación de la construcción de una aplicación web de página única (SPA) mediante React y TypeScript para ofrecer una interfaz reactiva, modular y desacoplada del servidor.
 
-\subsubsection{Gestión de Versiones y Repositorios como Fuentes de Verdad}
+Explicación de la adopción de Material UI (MUI) como biblioteca de componentes base para estandarizar patrones de interacción complejos, tales como árboles jerárquicos, paneles laterales de auditoría y tablas filtrables.
 
-Descripción de cómo se vincula el control de versiones del código con el versionamiento de esquemas mediante migraciones encadenadas y el uso de repositorios Git como fuentes de verdad para datos normativos.
+Descripción de cómo el tipado estático compartido y la encapsulación de lógica de autorización en \textit{hooks} personalizados mantienen la coherencia entre la interfaz de usuario y las reglas del backend.
+
+\subsubsection{Gestión de Versiones y Repositorios de Datos Abiertos}
+
+Explicación de la estrategia integral de versionamiento, articulando el control de versiones del código fuente en Git con la evolución controlada del esquema de base de datos.
+
+Fundamentación del uso de repositorios externos de datos abiertos en GitHub como fuente de verdad (\textit{Single Source of Truth}) para los catálogos oficiales de leyes y matrices de control.
+
+Análisis de las ventajas técnicas de consumir archivos JSON estructurados directamente desde un repositorio versionado (trazabilidad de \textit{commits}, historial de cambios y bajo costo de infraestructura) frente a mantener servicios de distribución propietarios.
 
 \subsection{Diseño del Sistema Expandible y Mecanismos de Operación}
 
-Detalle de los patrones de diseño implementados para permitir que el sistema crezca en módulos, reglas y usuarios sin comprometer su estabilidad.
+Introducción a los patrones arquitectónicos y de diseño de datos incorporados para que la plataforma soporte nuevos módulos, reglas de evaluación y perfiles de usuario sin reescribir su núcleo.
 
 \subsubsection{Modelado Recursivo de Árboles de Evaluación}
 
-Explicación del diseño de la entidad autorreferenciada de hitos, la evaluación booleana recursiva mediante operadores lógicos (\texttt{AND}/\texttt{OR}) y el flujo de doble validación (ejecución frente a verificación).
+Explicación del diseño de la entidad autorreferenciada de hitos, permitiendo representar tanto tareas principales como múltiples niveles de subtareas dentro de una misma estructura relacional.
+
+Detalle del algoritmo de evaluación lógica recursiva, el cual propaga automáticamente el estado de cumplimiento desde las hojas hacia la raíz aplicando operadores booleanos configurables (\texttt{AND} y \texttt{OR}) entre nodos hermanos.
+
+Descripción del mecanismo de doble validación integrado en cada nodo del árbol, separando el estado de ejecución técnica de una tarea respecto de su verificación formal por un segundo actor.
 
 \subsubsection{Motor de Sincronización Desacoplada con Repositorios Oficiales}
 
-Descripción del mecanismo de consulta, comparación de diferencias (\textit{diffing}) e importación controlada de leyes y controles desde repositorios externos de datos abiertos manteniendo la operación local sin conexión.
+Descripción del flujo de consulta remota que obtiene el identificador de la última confirmación (\textit{commit SHA}) y descarga los catálogos normativos y matrices de control oficiales.
+
+Explicación del algoritmo de comparación de diferencias (\textit{diffing}) ejecutado en el cliente y confirmado en el servidor, clasificando cada elemento remoto como nuevo, modificado, eliminado o sin cambios respecto al estado local.
+
+Detalle de cómo la información sincronizada persiste localmente en MySQL, permitiendo que el sistema continúe operando íntegramente sin conexión a internet y exigiendo una nota de justificación auditada ante cada actualización aplicada.
 
 \subsubsection{Arquitectura de Permisos Granulares (\textit{Policies})}
 
-Explicación del modelo de capacidades atómicas persistentes en base de datos y su aplicación sincronizada entre los \textit{Guards} del backend y los \textit{hooks} de interfaz en el frontend.
+Explicación del modelo de autorización basado en capacidades atómicas persistentes en base de datos, desacoplando los privilegios específicos de la etiqueta nominal de cada rol.
+
+Detalle de la aplicación sincronizada de seguridad en dos capas: interceptación de peticiones HTTP en tiempo real mediante \textit{Guards} en NestJS y renderizado condicional de controles visuales mediante \textit{hooks} en React.
+
+Análisis de cómo esta arquitectura permite crear nuevos roles organizacionales o ajustar permisos de acceso de manera dinámica en tiempo de ejecución sin modificar ni redesplegar el código fuente.
 
 \subsubsection{Mecanismo Transparente de Auditoría Asegurada}
 
-Detalle de la interceptación automática de eventos mediante extensiones del cliente Prisma (\texttt{\$extends}) para calcular el \textit{payload} canónico y encadenar el hash SHA-256 sin acoplar lógica de auditoría en cada servicio.
+Explicación del diseño de interceptación automática implementado mediante extensiones del cliente Prisma (\texttt{\$extends}), capturando toda operación de creación sobre la bitácora sin requerir invocaciones explícitas en los servicios de dominio.
+
+Detalle de la construcción del \textit{payload} canónico de cada entrada, concatenando el hash del registro previo, la marca de tiempo normalizada, el identificador del actor, la entidad afectada y el detalle de la acción antes de aplicar la función resumen SHA-256.
+
+Descripción del mecanismo de verificación interna y externa, exponiendo un punto de consulta abierto y una exportación estructurada en formato CSV que permiten a terceros recalcular y validar la cadena completa hasta el último hash vigente.
 
 \subsubsection{Trazabilidad Forense y Preservación Histórica de Datos}
 
-Explicación de las políticas de borrado lógico (\texttt{isActive}), reglas de integridad referencial (\texttt{SetNull} frente a \texttt{Cascade}) y cálculo de diferencias entre estados para preservar evidencia histórica.
+Explicación de las políticas operacionales de retención de información aplicadas sobre el modelo de datos, sustituyendo la eliminación física de registros críticos por mecanismos de desactivación lógica (\texttt{isActive}).
 
-\subsection{Desafíos Técnicos de la Expandibilidad y Resoluciones}
+Detalle de la configuración diferenciada de integridad referencial: uso de \texttt{SetNull} en las relaciones con usuarios para conservar la evidencia histórica aunque se elimine una cuenta, frente al uso de \texttt{Cascade} en subestructuras dependientes durante ediciones controladas.
 
-Síntesis de los principales obstáculos de ingeniería surgidos al diseñar un sistema extensible y cómo fueron resueltos.
+Descripción del cálculo automático de diferencias (\textit{diffing}) entre el estado anterior y posterior de los árboles de hitos y planes de mitigación, generando entradas de bitácora granulares que describen exactamente qué elementos fueron añadidos, completados, verificados o eliminados.
 
-\subsubsection{Desafío 1: Idempotencia e Integridad al Sincronizar Fuentes Externas}
+\subsection{Consideraciones Técnicas de la Expandibilidad}
 
-Explicación de cómo se evitó la duplicidad de registros y la sobrescritura destructiva separando el dominio de leyes oficiales del de normas internas.
+Introducción a los problemas de ingeniería particulares que emergen al diseñar un sistema modular con sincronización externa, evolución continua de esquemas y garantías de integridad criptográfica.
 
-\subsubsection{Desafío 2: Evolución de Esquemas sin Pérdida de Datos en Producción}
+\subsubsection{Idempotencia e Integridad en la Sincronización de Fuentes Externas}
 
-Descripción de la estrategia de migraciones ordenadas y generación automática de respaldos preventivos previos a cada actualización de versión.
+Análisis del riesgo de duplicidad de registros o sobrescritura destructiva al reimportar catálogos normativos desde repositorios remotos.
 
-\subsubsection{Desafío 3: Determinismo en el Cálculo de Hashes sobre Bases de Datos Relacionales}
+Explicación de la resolución adoptada mediante la separación explícita entre el dominio de fuentes oficiales sincronizadas y el dominio de normativas internas de la organización, empleando códigos únicos de negocio para garantizar operaciones idempotentes.
 
-Explicación de la normalización de marcas de tiempo ISO-8601 y la serialización canónica de campos nulos para evitar falsos positivos al recalcular hashes desde MySQL.
+\subsubsection{Evolución de Esquemas y Continuidad de Datos en Producción}
+
+Análisis del riesgo de pérdida o corrupción de datos operacionales y archivos adjuntos al aplicar actualizaciones estructurales sobre una instancia en funcionamiento.
+
+Explicación de la estrategia basada en migraciones declarativas encadenadas de Prisma combinada con la generación automatizada de respaldos preventivos previos a cada actualización de versión.
+
+\subsubsection{Determinismo en el Cálculo de Hashes sobre Bases de Datos Relacionales}
+
+Análisis del problema técnico derivado de las diferencias de precisión temporal y representación de valores nulos entre el entorno de ejecución Node.js y el motor MySQL, lo cual puede alterar el resultado de una función hash al recalcular registros almacenados.
+
+Explicación de la solución implementada mediante el truncamiento determinista de milisegundos en marcas de tiempo ISO-8601 y la serialización canónica estricta de cada campo del registro antes de su almacenamiento.
 
 \subsection{Arquitectura General del Sistema}
 
-Consolidación visual y estructural de todas las decisiones de diseño expuestas a lo largo del capítulo.
+Síntesis estructural que integra todas las decisiones de diseño, patrones y mecanismos técnicos expuestos a lo largo del capítulo en una visión arquitectónica unificada.
 
 \subsubsection{Vista Lógica y de Capas}
 
-Descripción del diagrama general de arquitectura que integra la capa de presentación, seguridad, lógica de negocio, interceptores de persistencia y almacenamiento físico.
+Presentación y descripción del diagrama de arquitectura en capas del sistema, detallando la interacción entre la capa de presentación (React SPA), la capa de seguridad y enrutamiento (JWT y \textit{Guards}), la lógica de dominio modular (NestJS), la capa de interceptación y persistencia (Prisma ORM y MySQL) y el almacenamiento físico de evidencias.
+
+Explicación del flujo de extremo a extremo de una petición autenticada, ilustrando cómo se aplican secuencialmente la autorización por políticas, la lógica transaccional y el encadenamiento automático en la bitácora.
 
 \subsubsection{Modelo de Datos Relacional Expandible (ERD)}
 
-Presentación y explicación del diagrama Entidad-Relación completo, destacando el acoplamiento de entidades transversales (archivos adjuntos, comentarios, notificaciones y bitácora) con los módulos principales.
+Presentación y análisis del diagrama Entidad-Relación completo de la plataforma, agrupando las tablas según su dominio funcional (identidad y acceso, normativa y documentación, controles y autoevaluaciones, gestión de incidentes y transversalidad).
+
+Explicación de cómo las entidades transversales (archivos adjuntos, comentarios, notificaciones y bitácora encadenada) se acoplan mediante claves foráneas opcionales, permitiendo incorporar nuevos módulos de cumplimiento en el futuro reutilizando la misma infraestructura de evidencia y auditoría.

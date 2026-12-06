@@ -2,16 +2,36 @@
 
 \subsection{Síntesis de Resultados y Evaluación del Alcance}
 
-Balance general de los resultados obtenidos tras la construcción y validación de la plataforma, evaluando el grado de cumplimiento respecto al alcance definido.
+Balance general de los resultados técnicos alcanzados tras el diseño, construcción y validación de la plataforma de gestión de cumplimiento en ciberseguridad.
+
+Evaluación directa del cumplimiento del objetivo general y de cada uno de los objetivos específicos planteados al inicio de la memoria.
+
+Análisis del grado de cobertura logrado respecto al alcance delimitado en el Capítulo 3, confirmando la operatividad integral de los módulos de normativa, controles, incidentes, políticas dinámicas y auditoría encadenada.
+
+Síntesis de cómo la arquitectura implementada responde efectivamente a las problemáticas de fragmentación documental, trazabilidad de responsabilidades y adaptación regulatoria diagnosticadas en la industria.
 
 \subsection{Prudencia Arquitectónica y Decisiones de Diseño}
 
-Reflexión crítica sobre la pertinencia y proporcionalidad de las decisiones técnicas tomadas (como el uso de encadenamiento de hashes frente a tecnologías distribuidas o el modo de operación aislado) en relación con el problema real.
+Reflexión crítica sobre la proporcionalidad de las decisiones técnicas adoptadas en relación con la naturaleza y escala del problema real abordado.
+
+Evaluación de la elección de un modelo relacional estricto con migraciones declarativas frente a esquemas flexibles, destacando cómo la integridad referencial resultó determinante para sostener relaciones complejas entre normas, hitos y evidencias.
+
+Análisis de la pertinencia de implementar un encadenamiento local de hashes SHA-256 verificable externamente en lugar de introducir infraestructuras distribuidas complejas, logrando detección de manipulación con bajo costo operacional.
+
+Evaluación de la decisión de priorizar una arquitectura autocontenida capaz de operar en modo aislado tras sincronizar repositorios oficiales, equilibrando conectividad externa con autonomía y seguridad operacional.
 
 \subsection{Alcances, Limitaciones y Lecciones Aprendidas}
 
-Análisis honesto de las fortalezas y restricciones operacionales del sistema actual, así como los aprendizajes adquiridos en ingeniería de software y modelado de datos.
+Análisis objetivo de las principales fortalezas operacionales del sistema desarrollado, especialmente en cuanto a segregación de funciones, auditabilidad transparente y recuperación atómica ante fallos.
+
+Identificación honesta de las limitaciones inherentes al diseño actual, incluyendo la dependencia de procesos manuales de sincronización en redes completamente desconectadas y la ausencia de correlación automática de eventos de red en tiempo real.
+
+Síntesis de los aprendizajes técnicos adquiridos durante el desarrollo iterativo, destacando la importancia de validar tempranamente el determinismo de datos en bases relacionales y el versionamiento conjunto de esquemas y archivos físicos.
 
 \subsection{Funcionalidades y Líneas de Desarrollo Pendientes}
 
-Identificación de las mejoras y extensiones técnicas que quedaron pendientes para futuras iteraciones, tales como autenticación multifactor (MFA), firma electrónica avanzada en reportes ANCI e integración mediante \textit{webhooks} con sistemas de monitoreo.
+Identificación de las capacidades de seguridad y gestión que quedaron pendientes para futuras versiones del sistema, comenzando por la incorporación de autenticación multifactor (MFA) y federación de identidad mediante estándares como OAuth2 o SAML.
+
+Propuesta de extensión del módulo de reportabilidad regulatoria mediante la integración de firma electrónica avanzada sobre los informes generados para la ANCI y mecanismos de sellado de tiempo externo para el último hash vigente de la bitácora.
+
+Planteamiento de líneas de expansión modular orientadas a conectar la plataforma mediante \textit{webhooks} o conectores asíncronos con herramientas de monitoreo de seguridad (SIEM) y gestión de activos, aprovechando las entidades transversales del modelo de datos.

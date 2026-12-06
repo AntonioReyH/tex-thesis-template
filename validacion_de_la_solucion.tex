@@ -2,38 +2,68 @@
 
 \subsection{Implementación de los Flujos Críticos y Resultados de Validación}
 
-Introducción a la materialización funcional de la arquitectura propuesta y a la estrategia de validación integrada por flujo operacional.
+Descripción general de la materialización funcional de la arquitectura propuesta en los módulos operativos de la plataforma y de la metodología de validación aplicada sobre cada flujo de trabajo.
+
+Explicación de cómo cada subsección presenta secuencialmente la implementación técnica del flujo operacional junto con los escenarios de prueba ejecutados y los resultados verificados.
 
 \subsubsection{Gestión Documental, Sincronización Oficial y Visor Integrado}
 
-Descripción de la implementación del flujo de sincronización normativa, carga física de documentos PDF, versionamiento lógico y validación de previsualización sin descarga.
+Descripción de la implementación del flujo de sincronización con repositorios oficiales, detallando la obtención remota de catálogos, la visualización de diferencias y la persistencia local acompañada de notas de justificación.
+
+Explicación del mecanismo de gestión documental interna, abarcando la carga de archivos PDF mediante almacenamiento físico controlado en el servidor, el versionamiento incremental de documentos y la previsualización directa en la interfaz sin requerir descarga local.
+
+Presentación de las pruebas ejecutadas sobre este flujo, verificando la correcta detección de cambios ante actualizaciones del repositorio remoto, la preservación del historial de versiones previas y la operatividad completa del módulo en ausencia de conexión externa.
 
 \subsubsection{Evaluación Jerárquica de Controles y Flujo Colaborativo de Verificación}
 
-Presentación de la construcción de árboles de hitos, cálculo automático de estados, notificaciones cruzadas entre ejecutores y revisores, y verificación de consistencia lógica.
+Descripción de la implementación del constructor y evaluador de árboles de hitos, detallando el cálculo automático del estado global de cada control a partir de los operadores lógicos (\texttt{AND} y \texttt{OR}) configurados entre nodos.
+
+Explicación del flujo de trabajo colaborativo entre ejecutores técnicos y verificadores de cumplimiento, incluyendo la emisión automática de notificaciones cruzadas, el registro de comentarios contextualizados y la vinculación bidireccional con fuentes normativas.
+
+Presentación de los resultados de validación funcional sobre árboles multinivel, comprobando la propagación determinista de estados ante cambios en subtareas, la exigencia de doble validación antes de marcar un control como verificado y el registro detallado de diferencias en la bitácora.
 
 \subsubsection{Gestión de Incidentes y Generación de Reportes ANCI}
 
-Descripción de la automatización de estados según el avance del plan de mitigación y validación de la exportación de reportes técnicos estandarizados en formato Markdown.
+Descripción de la implementación del ciclo de vida de incidentes de ciberseguridad, detallando la transición automática de estados en función del avance de los pasos de mitigación y el registro cronológico de evidencias.
+
+Explicación del motor de generación de reportes regulatorios, el cual consolida la información del incidente, los indicadores de compromiso y las acciones ejecutadas en documentos estructurados en formato Markdown compatibles con los requerimientos de notificación de la ANCI.
+
+Presentación de las pruebas realizadas sobre escenarios simulados de incidentes significativos, verificando la consistencia entre el progreso del plan de mitigación y el estado del incidente, así como la integridad estructural y legibilidad de los informes exportados.
 
 \subsubsection{Control de Acceso Dinámico por Políticas y Pruebas de Autorización}
 
-Presentación del flujo de autenticación JWT, asignación de políticas y resultados de las pruebas de bloqueo en API (código HTTP 403) y ocultamiento en interfaz con distintos perfiles de usuario.
+Descripción de la implementación del flujo de autenticación mediante tokens JWT y de la evaluación dinámica de capacidades atómicas (\textit{Policies}) en cada punto de entrada de la API y en los componentes de la interfaz.
 
-\subsubsection{Bitácora Encadenada y Validación Forense de Integridad}
+Presentación de la matriz de pruebas de autorización ejecutadas utilizando los perfiles base del sistema (\texttt{Super\_Admin}, \texttt{Encargado\_CSIRT}, \texttt{Oficial\_Cumplimiento} y \texttt{Auditor\_Externo}).
 
-Descripción del verificador de cadena SHA-256, el \textit{endpoint} público de auditoría y los resultados de las pruebas de alteración directa de registros en base de datos y verificación externa sobre archivos CSV.
+Detalle de los resultados obtenidos al intentar ejecutar operaciones restringidas tanto desde la interfaz gráfica como mediante peticiones directas a la API REST, confirmando el ocultamiento preventivo de acciones en el cliente y el bloqueo efectivo mediante respuestas HTTP \texttt{403 Forbidden} en el servidor.
+
+\subsubsection{Bitácora Encadenada y Pruebas de Integridad de Registros}
+
+Descripción de la implementación del mecanismo de encadenamiento criptográfico SHA-256 sobre la tabla de auditoría, el panel de visualización del último hash vigente (\textit{Head Hash}), el punto de consulta de verificación y la exportación forense en formato CSV.
+
+Presentación del escenario de prueba de integridad ejecutado mediante la modificación directa de un registro histórico en la base de datos MySQL, simulando una alteración no autorizada realizada con privilegios de administrador de base de datos.
+
+Detalle de los resultados verificados tanto en el verificador integrado como mediante comprobación externa sobre el archivo CSV exportado, demostrando la detección inmediata de la ruptura de la cadena y la identificación exacta del registro alterado.
 
 \subsection{Automatización de Despliegue, Respaldos y Ciclo de Vida}
 
+Introducción a la gestión operacional de la plataforma en entornos de ejecución, describiendo la automatización de tareas administrativas mediante herramientas de línea de comandos.
+
 \subsubsection{Configuración Inicial e Instalación Limpia}
 
-Descripción del flujo automatizado de inicialización del entorno, generación de variables de configuración, ejecución de migraciones y poblamiento base de perfiles y políticas.
+Descripción del procedimiento automatizado de despliegue inicial, detallando la verificación de dependencias del entorno, la generación controlada de variables de configuración y secretos criptográficos, la aplicación de migraciones de esquema y la carga inicial de políticas y perfiles base.
 
-\subsubsection{Actualizaciones Encadenadas, \textit{Snapshots} Atómicos y Validación de \textit{Rollback}}
+Presentación de los resultados obtenidos al ejecutar una instalación limpia desde cero, verificando la disponibilidad inmediata de los servicios backend y frontend y la correcta inicialización del bloque génesis de auditoría.
 
-Explicación del empaquetado conjunto de base de datos MySQL y archivos físicos adjuntos, junto con las pruebas de actualización sin pérdida de datos y reversión completa tras fallos simulados.
+\subsubsection{Actualizaciones Encadenadas, \textit{Snapshots} Atómicos y Pruebas de Reversión}
+
+Descripción del mecanismo de actualización de versiones en producción, explicando la generación automática de instantáneas atómicas (\textit{snapshots}) que empaquetan de manera sincronizada el volcado de la base de datos MySQL junto con el directorio de documentos físicos adjuntos.
+
+Presentación de las pruebas de actualización y reversión (\textit{rollback}) ejecutadas tras simular una falla crítica durante un cambio de versión, verificando la restauración íntegra tanto de los registros relacionales como de los archivos PDF vinculados.
 
 \subsection{Evaluación de Cumplimiento de Requerimientos}
 
-Presentación y análisis de la matriz de trazabilidad que contrasta los requerimientos funcionales y no funcionales definidos en el Capítulo 3 con los resultados obtenidos en las pruebas.
+Presentación de la matriz de trazabilidad que relaciona cada requerimiento funcional y no funcional definido en el Capítulo 3 con los flujos implementados y las pruebas documentadas en este capítulo.
+
+Síntesis del grado de cumplimiento alcanzado, evidenciando la cobertura completa de los requerimientos comprometidos dentro del alcance del proyecto.

@@ -1,53 +1,133 @@
 \secnumbersection{MARCO CONCEPTUAL Y ESTADO DEL ARTE}
 
-\subsection{Gobernanza, Riesgo y Cumplimiento (GRC) en Ciberseguridad}
+\subsection{Aplicaciones de GRC en Ciberseguridad}
 
-Definición conceptual del enfoque GRC y su articulación con los sistemas de gestión de seguridad de la información.
+Introducción al ecosistema actual de plataformas de software diseñadas para automatizar procesos de gobernanza, gestión de riesgos y cumplimiento normativo (GRC) en organizaciones.
 
-\subsubsection{Ciclo de Vida del Cumplimiento Normativo y Gestión de Controles}
+Explicación de los criterios empleados para evaluar las herramientas existentes: capacidad de adaptación normativa, modelo de despliegue (nube frente a local), granularidad de control de acceso y mecanismos de auditoría.
 
-Explicación de las etapas del ciclo de cumplimiento, desde la identificación de fuentes normativas hasta la ejecución, verificación con evidencias y autoevaluación periódica de controles.
+\subsubsection{Plataformas Comerciales de Gestión de Cumplimiento}
 
-\subsubsection{Estándares de Respuesta a Incidentes y Reportabilidad}
+Revisión de las principales soluciones propietarias disponibles en la industria (tales como Vanta, Drata, OneTrust y ServiceNow GRC), describiendo su enfoque orientado a marcos internacionales como ISO 27001, SOC 2 y NIST.
 
-Revisión de las buenas prácticas para la gestión del ciclo de vida de incidentes de seguridad, el registro de indicadores de compromiso (IoC) y el uso de formatos estructurados legibles (como Markdown) para reportes técnicos.
+Análisis de su arquitectura de operación, basada predominantemente en modelos de software como servicio (SaaS) con integración continua mediante conectores en la nube.
 
-\subsection{Arquitecturas de Software Modulares, Colaborativas y Versionables}
+Identificación de las restricciones técnicas y operacionales que presentan estas plataformas para el contexto local: dependencia de conectividad externa permanente, costos elevados de licenciamiento y ausencia de plantillas nativas adaptadas a la Ley N° 21.663 y a los reportes de la ANCI.
 
-Fundamentos del diseño de sistemas de información orientados a la mantenibilidad, la colaboración entre múltiples actores y la evolución controlada en el tiempo.
+\subsubsection{Soluciones de Código Abierto y Herramientas Especializadas}
 
-\subsubsection{Desacoplamiento Cliente-Servidor y APIs RESTful}
+Descripción de plataformas de código abierto relevantes en el ámbito de cumplimiento y gestión de incidentes, destacando soluciones como Eramba (enfocada en GRC) y TheHive o DFIR-IRIS (enfocadas en respuesta a incidentes de ciberseguridad).
 
-Explicación de los principios de separación de responsabilidades entre aplicaciones de página única (SPA) y servicios backend expuestos mediante interfaces RESTful.
+Evaluación de las capacidades de personalización que ofrecen estas herramientas frente a las soluciones comerciales, así como sus requisitos de infraestructura y mantenimiento.
 
-\subsubsection{Estrategias de Control de Versiones, Evolución de Esquemas y Despliegue}
+Análisis de sus limitaciones estructurales para resolver de manera unificada el ciclo completo: separación entre la gestión documental de normas, la evaluación lógica de controles y la generación de reportes regulatorios locales sin requerir múltiples sistemas aislados.
 
-Revisión de mecanismos para gestionar versiones de código y datos mediante repositorios distribuidos, migraciones declarativas de bases de datos y automatización de despliegues y reversiones (\textit{rollback}).
+\subsubsection{Capacidades Técnicas y Operacionales}
+
+Hablar de las capacidades de las plataformas comerciales y de código abierto, cosas como la gestión de catálogos normativos, la evaluación de controles mediante flujos de trabajo colaborativos, la generación de reportes regulatorios y la trazabilidad de evidencias.
+
+Presentación de una matriz comparativa que contrasta las plataformas comerciales, las herramientas de código abierto y los requerimientos específicos del entorno regulatorio nacional.
+
+Síntesis de las brechas arquitectónicas detectadas en el estado del arte, particularmente en lo relativo a la operación autónoma sin conexión, el control granular dinámico y la verificabilidad criptográfica de bitácoras internas.
+
+\subsection{Fundamentos de Ingeniería de Software y Arquitecturas Modulares}
+
+Definición de los principios de modularidad, bajo acoplamiento y alta cohesión como base para construir sistemas de información capaces de evolucionar sin degradar su estabilidad.
+
+Explicación de cómo la separación clara de responsabilidades facilita el mantenimiento evolutivo y la incorporación progresiva de nuevos módulos funcionales.
+
+\subsubsection{Arquitectura Cliente-Servidor y Servicios RESTful}
+
+Descripción del paradigma cliente-servidor moderno basado en aplicaciones web de página única (SPA) que consumen interfaces de programación de aplicaciones bajo el estilo arquitectónico REST.
+
+Explicación de las propiedades fundamentales de los servicios RESTful —comunicación sin estado (\textit{stateless}), identificación uniforme de recursos mediante URIs y uso semántico de métodos HTTP— y su impacto en la escalabilidad e interoperabilidad.
+
+Análisis de la serialización estándar de datos mediante JSON y la importancia de validar contratos de entrada y salida en los bordes de la aplicación.
+
+\subsubsection{Control de Versiones Distribuido y Repositorios como Fuentes de Verdad}
+
+Fundamentos de los sistemas de control de versiones distribuidos (Git), abordando conceptos de historial inmutable de confirmaciones (\textit{commits}), ramas, etiquetas (\textit{tags}) y detección de diferencias entre versiones.
+
+Explicación del patrón de repositorio como única fuente de verdad (\textit{Single Source of Truth}), aplicado tanto al código fuente de la aplicación como a catálogos estructurados de datos abiertos.
+
+Análisis de cómo la trazabilidad de cambios en repositorios externos permite auditar la evolución histórica de definiciones normativas y controles oficiales antes de incorporarlos a un sistema local.
 
 \subsubsection{Sistemas Colaborativos y Flujos de Trabajo Multi-usuario}
 
-Conceptos clave sobre coordinación en sistemas multi-usuario, segregación de funciones, flujos de revisión cruzada y notificaciones orientadas a eventos.
+Conceptos fundamentales sobre software colaborativo (\textit{Groupware}) y coordinación de actividades en entornos donde múltiples roles interactúan sobre entidades compartidas.
 
-\subsection{Modelos de Control de Acceso en Sistemas Empresariales}
+Explicación del principio de segregación de funciones (\textit{Separation of Duties}), destacando la importancia de separar la ejecución técnica de una tarea de su revisión y aprobación formal.
 
-Panorama de los paradigmas de autorización utilizados para proteger recursos y operaciones en aplicaciones corporativas.
+Descripción de los mecanismos de notificación orientados a eventos y bitácoras contextualizadas como soporte para la comunicación asíncrona y la rendición de cuentas entre equipos.
 
-\subsubsection{De ACL y RBAC Tradicional a Control Basado en Políticas (PBAC)}
+\subsubsection{Automatización de Despliegue, Respaldos y Reversión}
 
-Comparación conceptual entre listas de control de acceso (ACL), roles estáticos (RBAC) y modelos dinámicos basados en agrupación de capacidades atómicas (\textit{Policies}).
+Revisión de las prácticas de gestión del ciclo de vida de aplicaciones en producción, abarcando la configuración declarativa de entornos, la ejecución ordenada de actualizaciones y la gestión de dependencias.
 
-\subsubsection{Autenticación sin Estado (JWT) y Autorización en Tiempo Real}
+Definición del concepto de instantánea atómica (\textit{snapshot}) como mecanismo para capturar de manera consistente tanto el estado de una base de datos como los archivos físicos asociados en un instante determinado.
 
-Explicación del funcionamiento de tokens firmados (JWT) para la gestión de sesiones y el compromiso técnico de validar permisos vigentes contra la base de datos en cada petición.
+Explicación de los procedimientos de reversión (\textit{rollback}) ante fallos de actualización o corrupción de datos, garantizando la continuidad operacional y la recuperación íntegra del sistema.
 
-\subsection{Integridad de Datos en Bitácoras de Auditoría}
+\subsection{Persistencia Relacional y Modelado de Datos}
 
-Fundamentos teóricos sobre la protección de registros históricos frente a modificaciones no autorizadas.
+Fundamentos teóricos sobre el almacenamiento estructurado de información crítica donde la consistencia y la trazabilidad prevalecen sobre la flexibilidad sin esquema.
 
-\subsubsection{Funciones Hash Criptográficas (SHA-256) y Registros \textit{Append-Only}}
+\subsubsection{Bases de Datos Relacionales e Integridad Referencial}
 
-Definición de las propiedades de resistencia a colisiones y efecto avalancha de SHA-256, junto con el patrón de almacenamiento de solo escritura (\textit{append-only}).
+Explicación del modelo relacional, la normalización de entidades y las propiedades ACID (Atomicidad, Consistencia, Aislamiento y Durabilidad) en sistemas transaccionales.
 
-\subsubsection{Encadenamiento de Hashes (\textit{Hash Chains}) para Detección de Manipulación}
+Análisis del rol de las claves primarias, claves foráneas y restricciones de integridad referencial (\texttt{Cascade}, \texttt{SetNull}, \texttt{Restrict}) para prevenir registros huérfanos y preservar el contexto histórico.
 
-Explicación matemática y estructural de cómo el encadenamiento secuencial de hashes permite detectar cualquier alteración o eliminación de registros (\textit{tamper-evidence}) y habilitar su verificación externa.
+Definición del patrón de borrado lógico (\textit{Soft Delete}) frente al borrado físico, justificando su uso en sistemas auditables para mantener la trazabilidad de entidades desactivadas.
+
+\subsubsection{Mapeo Objeto-Relacional (ORM) y Migraciones Declarativas}
+
+Concepto y funcionamiento de los motores de Mapeo Objeto-Relacional (ORM), explicando cómo traducen modelos de dominio orientados a objetos en consultas SQL seguras y tipadas.
+
+Descripción del mecanismo de migraciones declarativas encadenadas, mediante el cual cada modificación estructural del esquema de base de datos queda versionada y puede aplicarse de forma determinista entre entornos.
+
+Explicación del concepto de interceptores o extensiones de cliente en el ciclo de vida de consultas, permitiendo ejecutar lógica transversal de forma transparente antes o después de cada operación de escritura.
+
+\subsubsection{Estructuras Jerárquicas en Árbol y Evaluación Lógica Booleana}
+
+Definición formal de estructuras de datos en árbol mediante relaciones de autorreferencia (nodos padre e hijo) en modelos relacionales.
+
+Explicación de los algoritmos de recorrido recursivo en profundidad para propagar estados desde nodos hoja hacia nodos raíz.
+
+Fundamentos de la evaluación lógica booleana mediante operadores conjuntivos (\texttt{AND}) y disyuntivos (\texttt{OR}) aplicados a la verificación de condiciones compuestas de cumplimiento.
+
+\subsection{Seguridad de Aplicaciones y Control de Acceso}
+
+Panorama de los mecanismos estándar empleados para garantizar la autenticidad de los actores y el cumplimiento estricto de los privilegios asignados dentro de una aplicación web.
+
+\subsubsection{Autenticación Basada en Tokens (JWT)}
+
+Explicación de la estructura y funcionamiento del estándar \textit{JSON Web Token} (cabecera, carga útil y firma criptográfica), detallando su uso en esquemas de autenticación sin estado.
+
+Análisis de las consideraciones de seguridad asociadas al manejo de tokens: tiempos de expiración, algoritmos de firma simétricos y asimétricos, y transmisión segura mediante cabeceras HTTP \texttt{Bearer}.
+
+\subsubsection{Modelos de Control de Acceso: ACL, RBAC y Políticas Dinámicas}
+
+Comparación conceptual entre Listas de Control de Acceso (ACL), Control de Acceso Basado en Roles estáticos (RBAC) y Control de Acceso Basado en Políticas o Capacidades (PBAC).
+
+Explicación de las ventajas de desacoplar los permisos granulares (capacidades atómicas sobre recursos y acciones) de la etiqueta del rol, permitiendo reconfigurar privilegios sin modificar el código fuente.
+
+Análisis del compromiso arquitectónico entre rendimiento y seguridad al validar los permisos vigentes contra la base de datos en tiempo real frente a confiar únicamente en los atributos incrustados en el token de sesión.
+
+\subsection{Integridad de Datos y Bitácoras de Auditoría}
+
+Fundamentos criptográficos y estructurales orientados a garantizar que los registros históricos de actividad sean resistentes a la alteración silenciosa.
+
+\subsubsection{Funciones Hash Criptográficas (SHA-256) y Serialización Canónica}
+
+Definición de las funciones resumen criptográficas, centrándose en la familia SHA-2 (SHA-256) y sus propiedades matemáticas: unidireccionalidad, resistencia a preimagen, resistencia a colisiones y efecto avalancha.
+
+Explicación del concepto de serialización canónica de datos: normalización estricta de formatos de fecha, codificación de caracteres y representación de valores nulos para asegurar que entradas idénticas produzcan exactamente el mismo resumen binario.
+
+\subsubsection{Registros \textit{Append-Only} y Encadenamiento de Hashes (\textit{Hash Chains})}
+
+Definición del patrón de almacenamiento de solo adición (\textit{append-only}), donde los registros históricos no se actualizan ni se eliminan una vez emitidos.
+
+Explicación formal de la estructura de encadenamiento de hashes (\textit{Hash Chain}), en la cual cada nuevo bloque o registro incorpora dentro de su cálculo criptográfico el hash del registro inmediatamente anterior a partir de un valor inicial conocido (bloque génesis).
+
+Análisis de cómo esta dependencia secuencial transforma la bitácora en una estructura evidente ante manipulaciones (\textit{tamper-evident}), permitiendo que tanto el sistema como un auditor externo verifiquen matemáticamente la integridad de toda la cadena mediante el último hash vigente.

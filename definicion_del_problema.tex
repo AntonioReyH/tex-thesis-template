@@ -2,66 +2,86 @@
 
 \subsection{Contexto Regulatorio y Operacional de la Gestión de Cumplimiento en Ciberseguridad}
 
-Introducción general al dominio de la gobernanza, riesgo y cumplimiento (GRC) en ciberseguridad y su rol en la continuidad operacional de las organizaciones modernas.
+Introducción al ámbito de la gobernanza, riesgo y cumplimiento (GRC) aplicado a la seguridad de la información, explicando su rol como puente entre las exigencias legales y la operación técnica cotidiana de una organización.
 
-\subsubsection{El Nuevo Marco Legal de Ciberseguridad en Chile (Ley N° 21.663)}
+Descripción de cómo las organizaciones deben traducir disposiciones jurídicas abstractas en controles técnicos verificables, procedimientos documentados y evidencias periódicas que respalden su nivel de madurez.
 
-Explicación del alcance de la Ley Marco de Ciberseguridad en Chile, la creación de la Agencia Nacional de Ciberseguridad (ANCI) y las obligaciones impuestas a los Operadores de Importancia Vital (OIV) y proveedores de servicios esenciales.
+\subsubsection{Marco Legal de Ciberseguridad en Chile (Ley N° 21.663)}
 
-Detalle de las responsabilidades institucionales que exige la normativa en cuanto a prevención, gestión de riesgos y adopción de estándares técnicos verificables.
+Exposición de los fundamentos y alcance de la Ley Marco de Ciberseguridad en Chile, detallando la creación de la Agencia Nacional de Ciberseguridad (ANCI) como ente rector, fiscalizador y normativo.
 
-\subsubsection{Exigencias de Trazabilidad, Evidencia y Tiempos de Reporte}
+Identificación de los sujetos obligados por la normativa —Operadores de Importancia Vital (OIV) y prestadores de servicios esenciales— y de las obligaciones generales de gestión de riesgos, prevención y reporte que recaen sobre ellos.
 
-Descripción de los plazos estrictos establecidos para la notificación de incidentes significativos ante el CSIRT Nacional (alerta temprana, actualización e informe final).
+Análisis del impacto técnico que implica el régimen sancionatorio de la ley, el cual exige a las organizaciones demostrar diligencia debida mediante registros objetivos, auditables y disponibles ante requerimientos de la autoridad.
 
-Justificación de la necesidad de contar con respaldo documental íntegro y trazable que permita demostrar diligencia debida ante fiscalizaciones o auditorías.
+\subsubsection{Ciclo de Vida del Cumplimiento Normativo y Gestión de Controles}
+
+Descripción de las etapas operacionales que componen el ciclo continuo de cumplimiento: identificación de fuentes legales aplicables, definición de controles internos, ejecución técnica, verificación independiente y autoevaluación.
+
+Explicación de la dependencia lógica entre tareas y subtareas dentro de un control de seguridad, donde el cumplimiento global depende de condiciones conjuntas o alternativas entre múltiples medidas técnicas.
+
+Identificación de la necesidad de asociar evidencia documental (políticas, actas, configuraciones y registros) a cada hito de cumplimiento para sustentar las evaluaciones internas y externas.
+
+\subsubsection{Gestión de Incidentes, Evidencia y Tiempos de Reporte}
+
+Detalle del flujo operacional ante la detección de un incidente de ciberseguridad, abarcando las fases de identificación, contención, erradicación, recuperación y análisis posterior.
+
+Exposición de los plazos estrictos establecidos para el reporte de incidentes significativos ante el CSIRT Nacional, diferenciando las entregas de alerta temprana, actualización de estado e informe final.
+
+Justificación de la necesidad de estandarizar la captura de indicadores de compromiso (IoC), bitácoras de mitigación y reportes técnicos estructurados bajo presión operacional.
 
 \subsection{Diagnóstico de Problemáticas de Industria}
 
-Presentación transversal de las dificultades operacionales que enfrentan las organizaciones al intentar gestionar el cumplimiento normativo con herramientas tradicionales.
+Presentación transversal de las deficiencias técnicas y operacionales observadas en la industria al gestionar procesos de cumplimiento normativo mediante herramientas ofimáticas o sistemas desconectados.
+
+Explicación de cómo estas limitaciones afectan directamente la confiabilidad de la información, la velocidad de respuesta ante auditorías y la capacidad de escalar los procesos de seguridad.
 
 \subsubsection{Fragmentación Documental}
 
-Descripción del problema derivado del uso disperso de hojas de cálculo, documentos estáticos y repositorios desconectados para almacenar leyes, políticas internas y evidencias.
+Descripción del problema generado por el almacenamiento disperso de leyes, normativas internas, planes de mitigación y archivos de evidencia en hojas de cálculo locales, correos electrónicos y carpetas compartidas sin estructura común.
 
-Análisis de cómo la duplicidad de versiones y la falta de centralización dificultan la consolidación oportuna de antecedentes.
+Análisis de los riesgos asociados a la duplicidad de archivos, la pérdida de vigencia de documentos y la dificultad para consolidar versiones únicas cuando intervienen múltiples áreas.
+
+Evaluación del costo operacional que implica reconstruir manualmente el estado de cumplimiento antes de una revisión, debido a la ausencia de un repositorio centralizado y relacional.
 
 \subsubsection{Trazabilidad de Responsabilidades Legales}
 
-Exposición de la dificultad para vincular de manera clara cada requisito legal o normativa vigente con los controles internos responsables de su cumplimiento.
+Exposición de la dificultad técnica para mantener un mapeo bidireccional entre cada artículo o exigencia normativa y los controles internos encargados de darle cumplimiento.
 
-Análisis del impacto operacional que produce perder el rastro de quién ejecutó, revisó o aprobó una medida de mitigación ante un requerimiento regulatorio.
+Análisis de la pérdida de trazabilidad sobre las acciones humanas: imposibilidad de determinar con certeza qué usuario creó, modificó, ejecutó o aprobó una medida en un momento determinado.
+
+Descripción de las consecuencias operacionales que surgen cuando un responsable abandona la organización o cambia de rol y los registros históricos quedan huérfanos o sin contexto de justificación.
 
 \subsubsection{Vulnerabilidad de Bitácoras}
 
-Explicación de la fragilidad de los registros de actividad convencionales en bases de datos tradicionales, donde un usuario con privilegios elevados puede alterar o eliminar filas sin dejar rastro.
+Explicación de las debilidades estructurales de los registros de actividad almacenados en tablas convencionales de bases de datos o archivos de texto plano sin mecanismos de protección contra escritura.
 
-Análisis del riesgo que esta falta de garantías de integridad representa durante procesos de auditoría externa o investigaciones forenses.
+Análisis del escenario de riesgo en el que un usuario con privilegios administrativos o acceso directo al motor de base de datos puede alterar, reordenar o eliminar entradas históricas sin dejar evidencia de la manipulación.
+
+Discusión sobre cómo la falta de garantías verificables de inmutabilidad compromete la validez probatoria de las bitácoras durante procesos de auditoría externa o investigaciones forenses.
 
 \subsubsection{Capacidad de Adaptación ante la Evolución Regulatoria}
 
-Descripción del esfuerzo técnico y administrativo requerido para ajustar matrices de control y flujos de evaluación cuando las autoridades emiten nuevas instrucciones o modifican criterios vigentes.
+Descripción de la naturaleza dinámica del marco regulatorio en ciberseguridad, donde las autoridades publican periódicamente nuevas instrucciones generales, estándares técnicos y matrices de evaluación.
 
-Identificación de la necesidad de contar con mecanismos que permitan incorporar cambios normativos sin interrumpir la operación ni perder el historial previo.
+Análisis del esfuerzo técnico requerido para incorporar actualizaciones normativas en sistemas rígidos sin sobrescribir ni invalidar el historial de evaluaciones realizadas bajo versiones anteriores.
+
+Identificación de la necesidad de contar con mecanismos desacoplados que permitan sincronizar nuevas definiciones oficiales manteniendo la autonomía operacional en entornos con conectividad restringida.
 
 \subsubsection{Limitaciones en el Trabajo Colaborativo y Coordinación de Equipos}
 
-Análisis de los cuellos de botella generados cuando múltiples perfiles (encargados de cumplimiento, equipos técnicos CSIRT y auditores) deben interactuar sobre los mismos controles e incidentes sin flujos definidos.
+Análisis de los problemas de coordinación que surgen cuando distintos perfiles organizacionales (oficiales de cumplimiento, analistas CSIRT, administradores y auditores externos) operan sobre los mismos procesos.
 
-Descripción de los problemas de sincronización, falta de notificaciones oportunas y ausencia de separación clara entre la ejecución técnica y la verificación de cumplimiento.
+Descripción de la ausencia de separación efectiva entre la ejecución técnica de una tarea y su verificación de cumplimiento, lo que genera conflictos de interés o aprobaciones informales.
 
-\subsection{Análisis de Soluciones Existentes}
-
-Revisión del panorama actual de herramientas GRC disponibles en el mercado (tanto soluciones comerciales como plataformas de código abierto).
-
-Evaluación de las brechas que presentan estas alternativas respecto al contexto local, incluyendo costos de licenciamiento, dependencia de conectividad continua en la nube y falta de adaptación nativa a los formatos de reporte de la ANCI.
+Identificación de las demoras producidas por la falta de flujos de notificación contextualizados y controles de acceso granulares que delimiten las acciones permitidas para cada perfil.
 
 \subsection{Objetivos del Proyecto}
 
 \subsubsection{Objetivo General}
 
-Formulación del objetivo general centrado en el diseño e implementación de una arquitectura de software modular, expandible y auditable para la gestión de cumplimiento en ciberseguridad.
+Formulación del objetivo general orientado a diseñar e implementar una arquitectura de software modular, expandible y auditable para la gestión integral de cumplimiento en ciberseguridad alineada con la Ley N° 21.663, asegurando la trazabilidad inmutable de las operaciones, el control de acceso granular y la continuidad operativa.
 
 \subsubsection{Objetivos Específicos}
 
-Enumeración de los objetivos específicos trazables con el diagnóstico del problema, el diseño arquitectónico, la implementación de flujos críticos y la validación del sistema.
+Enumeración estructurada de los objetivos específicos del proyecto, vinculando el diagnóstico operacional con el diseño de la arquitectura desacoplada, la sincronización normativa, el motor lógico de controles, la reportabilidad de incidentes, el control de acceso por políticas, la bitácora encadenada y la automatización del ciclo de vida.
