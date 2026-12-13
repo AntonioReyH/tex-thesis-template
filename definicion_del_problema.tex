@@ -2,86 +2,100 @@
 
 \subsection{Contexto Regulatorio y Operacional de la Gestión de Cumplimiento en Ciberseguridad}
 
-Introducción al ámbito de la gobernanza, riesgo y cumplimiento (GRC) aplicado a la seguridad de la información, explicando su rol como puente entre las exigencias legales y la operación técnica cotidiana de una organización.
+La gobernanza, riesgo y cumplimiento (GRC) es un enfoque que consiste en alinear los objetivos de una organización con el manejo estructurado y verificable de leyes o regulaciones impuestas sobre estas. En el ámbito de la ciberseguridad, la GRC ayuda a organizar los roles y sus responsabilidades, a lidiar con amenazas y vulnerabilidades que puedan afectar al sistema informático de la empresa, y a asegurarse que las leyes relacionadas se estén cumpliendo correctamente. En Chile, se ha promulgado la Ley Marco de Ciberseguridad (Ley 21.663), junto con la cual se ha creado la organización de la ANCI y el CSIRT Nacional, y se han definido sujetos obligados, nuevos requisitos de ciberseguridad a cumplir y sanciones por faltas. Estos requisitos de ciberseguridad promulgados por la ley 21.663 involucran el cumplimiento de controles ordenados de manera jerárquica y lógica, interdependientes entre ellos y los cuales están respaldados por documentación relevante. Además, a esto se le incluyen los nuevos reglamentos sobre la respuesta a incidentes de ciberseguridad, desde su detección hasta la notificación al CSIRT Nacional.
 
-Descripción de cómo las organizaciones deben traducir disposiciones jurídicas abstractas en controles técnicos verificables, procedimientos documentados y evidencias periódicas que respalden su nivel de madurez.
+Debido a este número de nuevos requerimientos, las organizaciones afectadas deben adaptar requisitos abstractos de la ley en controles técnicos que sean verificables, documentar precisamente los procedimientos tomados y recolectar evidencia del cumplimiento correcto de ambas tareas.
 
 \subsubsection{Marco Legal de Ciberseguridad en Chile (Ley N° 21.663)}
 
-Exposición de los fundamentos y alcance de la Ley Marco de Ciberseguridad en Chile, detallando la creación de la Agencia Nacional de Ciberseguridad (ANCI) como ente rector, fiscalizador y normativo.
+Con la promulgación de la Ley 21.663, la ciberseguridad en Chile pasó de ser una buena práctica para el negocio a una obligación fiscalizada por la Agencia Nacional de Ciberseguridad (ANCI), un servicio público funcionalmente descentralizado, el cual entre otras funciones se encarga de dictar protocolos, estándares técnicos e intrucciones generales y particulares para las partes afectadas. También se encarga de supervisar el cumplimiento de la ley con sus reglamentos, y sancionar individuales que no estén cumpliendo estos. Para ello, la ANCI puede realizar inspecciones directas, ordenar auditorías externas, exigir pruebas de implementación de planes de continuidad, requerir acceso a sistemas informáticos, documentos y bases de datos, y citar a declarar a directivos o personal técnico de las entidades que fiscalicen. Por esto aparece el CSIRT Nacional, que es un órgano de la ANCI encargado de prevenir, detectar, gestionar y responder de forma rápida y efectiva a incidentes de ciberseguridad o ciberataques a escala nacional.
 
-Identificación de los sujetos obligados por la normativa —Operadores de Importancia Vital (OIV) y prestadores de servicios esenciales— y de las obligaciones generales de gestión de riesgos, prevención y reporte que recaen sobre ellos.
+La ANCI y el CSIRT Nacional se encargan de fiscalizar a los Operadores de Importancia Vital (OIV), que son un conjunto reducido de proveedores de servicios seleccionados formalmente por la ANCI, y los prestadores de servicios esenciales que corresponden a un grupo más aplio de aquellos servicios provistos por organismos del estado y entidades privadas que operan en sectores críticos y su infraestructura. Este conjunto de organizaciones sujetas a la ley 21.663 están obligadas a gestionar riesgos y su prevención, dar pruebas de continuidad operacional, y a reportar y responder ante incidentes de ciberseguridad a estos entes fiscalizadores.
 
-Análisis del impacto técnico que implica el régimen sancionatorio de la ley, el cual exige a las organizaciones demostrar diligencia debida mediante registros objetivos, auditables y disponibles ante requerimientos de la autoridad.
+En el artículo VII de la Ley 21.663, se establecen sanciones por infracciones leves, graves y gravísimas del marco definido en esta, con multas llegando hasta las 40000 UTM para Operadores de Importancia Vital. Para fijar la multa, explícitamente se evaluará "el grado en que el infractor adoptó las medidas necesarias para resguardar la seguridad informática de las operaciones". Desde la ingeniería de software y arquitectura de sistema, la necesidad de acreditar que hubo diligencia debida afecta al diseño de plataformas de cumplimiento y operación, ya que se pasa a requerir evidencia objetiva y verificable para revisar, inmutabilidad y la capacidad de probar la veracidad de los registros, mantener trazabilidad de las responsabilidades en los procesos, y disponibilidad continua con autonomía operacional al sistema que haya sido atacado.
 
 \subsubsection{Ciclo de Vida del Cumplimiento Normativo y Gestión de Controles}
 
-Descripción de las etapas operacionales que componen el ciclo continuo de cumplimiento: identificación de fuentes legales aplicables, definición de controles internos, ejecución técnica, verificación independiente y autoevaluación.
+Para asegurar el cumplimiento normativo continuo, el trabajo se divide en cuatro etapas que consisten en identificar las normas que afectan los procesos, definir controles internos relacionados a la norma y el proceso que se puedan cumplir, ejecutar los controles, y finalmente verificar su efectividad para posterior autoevaluación. Estas etapas van ciclando periódicamente, lo que crea un ciclo de retroalimentación que mejora el proceso.
 
-Explicación de la dependencia lógica entre tareas y subtareas dentro de un control de seguridad, donde el cumplimiento global depende de condiciones conjuntas o alternativas entre múltiples medidas técnicas.
+Dentro de estos controles que definimos, se asignan tareas que deben completarse para garantizar el cumplimiento de los controles, las cuales dependen lógicamente entre ellas de manera conjunta o alternativa, lo que naturalmente va generando un árbol de tareas y subtareas dependientes entre sí.
 
-Identificación de la necesidad de asociar evidencia documental (políticas, actas, configuraciones y registros) a cada hito de cumplimiento para sustentar las evaluaciones internas y externas.
+Para que estos controles sean verificables a un nivel satisfactorio para un auditor, se vuelve necesario adjuntar evidencia documental, ya sea de políticas, actas, configuraciones y/o registros, que permitan confirmar que se tomaron las acciones dictadas en el control.
 
 \subsubsection{Gestión de Incidentes, Evidencia y Tiempos de Reporte}
 
-Detalle del flujo operacional ante la detección de un incidente de ciberseguridad, abarcando las fases de identificación, contención, erradicación, recuperación y análisis posterior.
+Cuando ocurre un incidente de ciberseguridad, se debe responder a este y reportar el proceso al CSIRT Nacional. El proceso de la detección de un incidente de ciberseguridad abarca 5 fases, la identificación del incidente, medidas usadas para la contención del incidente, la erradicación de la amenaza causante del incidente, la recuperación de las facultades normales de los sistemas previamente comprometidos y el análisis del incidente y respuesta tomada posterior a este. Para identificar el incidente se necesitan Indicadores de Compromiso (IoC) o evidencia observable que nos permita identificar que algo no está funcionando correctamente en el sistema y que está efectivamente comprometido.
 
-Exposición de los plazos estrictos establecidos para el reporte de incidentes significativos ante el CSIRT Nacional, diferenciando las entregas de alerta temprana, actualización de estado e informe final.
+Según se indica en el artículo 9 de la ley 21.663, un incidente de ciberseguridad debe ser reportado tan pronto sea posible, definiendo una estructura de reportes con plazos máximos exactos definidos en el Reglamento de Reporte de Incidentes de Ciberseguridad (Decreto Supremo 295) y la exigencia de mantener actualizaciones continuas. Si bien ciertos plazos de reporte difieren para OIV y proveedores de servicios esenciales, la alerta temprana ante un incidente de ciberseguridad siempre debe ser estrictamente hasta 3 horas depués de la primera detección de este, lo cual hace imperativo gestionar eficientemente estos procesos para cumplir los plazos. Para la actualización de estado los plazos se extienden a 24 horas para OIV y 72 para proveedor de servicios esenciales desde la detección, 7 días para entregar el plan de acción ante el incidente, y para el informe final 15 días. Completar estos reportes en el tiempo determinado y con una calidad aceptable hace necesario que se ordene la gestión.
 
-Justificación de la necesidad de estandarizar la captura de indicadores de compromiso (IoC), bitácoras de mitigación y reportes técnicos estructurados bajo presión operacional.
+Ante estos plazos tan acotados y la necesidad de entregar evidencia comprobable, es necesario estandarizar la captura de los indicadores de compromiso para agilizar la respuesta temprana, tener registros de mitigación que prueben las repuestas, y hacer reportes técnicos estructurados en el menor tiempo posible.
 
 \subsection{Diagnóstico de Problemáticas de Industria}
 
-Presentación transversal de las deficiencias técnicas y operacionales observadas en la industria al gestionar procesos de cumplimiento normativo mediante herramientas ofimáticas o sistemas desconectados.
+Le ley exige que los reportes sean entregados en tiempos acotados, que presenten una calidad aceptable y que se mantengan registros comprobables de las acciones realizadas para gestionar la ciberseguridad en la organización, pero con las herramientas comunes de oficina este estándar está lejos de completarse: Hojas de cálculo de Excel, correos y carpetas locales separan los reportes de las acciones para mitigación, complican la comprobación de las acciones con sus responsables y los tiempos de detección, se pierde confianza en la inmutabilidad de los registros ante la capacidad de modificar estos mismos y se aislan los sistemas necesarios para reportar los incidentes, dificultando así la capacidad de cambiar del sistema ante nuevas normas o modificaciones de las actuales.
 
-Explicación de cómo estas limitaciones afectan directamente la confiabilidad de la información, la velocidad de respuesta ante auditorías y la capacidad de escalar los procesos de seguridad.
+Estas complicaciones generadas por la falta de una herramienta especializada dificultan la entrega eficiente y precisa de reportes de incidentes y el cumplimiento de las medidas de ciberseguridad requeridas por la ley de diferentes formas específicas.
 
 \subsubsection{Fragmentación Documental}
 
-Descripción del problema generado por el almacenamiento disperso de leyes, normativas internas, planes de mitigación y archivos de evidencia en hojas de cálculo locales, correos electrónicos y carpetas compartidas sin estructura común.
+Las leyes, normativas internas, planes de mitigación y los archivos de evidencia son documentos necesarios para revisar a la hora de hacer un reporte sobre un incidente ante el CSIRT Nacional, pero estos documentos están en carpetas locales, en internet, en correos electrónicos y en hojas de cálculo separadas lo que requiere que quien hace el reporte esté accediendo a diferentes sistemas concurrentemente para hacer un solo reporte.
 
-Análisis de los riesgos asociados a la duplicidad de archivos, la pérdida de vigencia de documentos y la dificultad para consolidar versiones únicas cuando intervienen múltiples áreas.
+Al trabajar con documentos descentralizados, quien reporta el incidente fácilmente puede ignorar una norma, tener una versión desactualizada del documento de la ley, acceder a un documento en línea que sea erróneo o poco fiable, tener problemas de versionamiento entre áreas de la organización, o cometer otros errores comunes que ocurren al manejar una gran cantidad de documentos en un tiempo acotado, reducido aún más por la necesidad de consolidar los datos manualmente antes del tiempo límite de reportar o de ser auditado.
 
-Evaluación del costo operacional que implica reconstruir manualmente el estado de cumplimiento antes de una revisión, debido a la ausencia de un repositorio centralizado y relacional.
+La necesidad de repetir este proceso de centralización de la data manualmente cada vez que hay un incidente de ciberseguridad o una auditoría genera un desgaste administrativo a los involucrados y compromete la calidad del trabajo resultante.
 
 \subsubsection{Trazabilidad de Responsabilidades Legales}
 
-Exposición de la dificultad técnica para mantener un mapeo bidireccional entre cada artículo o exigencia normativa y los controles internos encargados de darle cumplimiento.
+Con tanto documento dificultando la revisión eficiente del estado del sistema, resulta imposible saber qué norma respalda qué control y quién fue el responsable de qué decisión de una manera eficiente, por lo que se hace necesario asociar las leyes o normas a los controles internos que las cumplen.
 
-Análisis de la pérdida de trazabilidad sobre las acciones humanas: imposibilidad de determinar con certeza qué usuario creó, modificó, ejecutó o aprobó una medida en un momento determinado.
+Al no registrarse quién creó, editó o aprobó una medida de una forma centralizada e inmutable, se vuelve imposible asegurar quién fue el responsable de cada acción, ya que es posible modificar registros en documentos, alterar el tiempo de la entrega de un correo, entre otros.
 
-Descripción de las consecuencias operacionales que surgen cuando un responsable abandona la organización o cambia de rol y los registros históricos quedan huérfanos o sin contexto de justificación.
+Adicionalmente, cuando un responsable abandona la organización o es transferido a otro departamento, el historial de registros personales de este quedan fuera de consideración o se pierden al momento de su salida, posiblemente generando un vacío de responsabilidad.
 
 \subsubsection{Vulnerabilidad de Bitácoras}
 
-Explicación de las debilidades estructurales de los registros de actividad almacenados en tablas convencionales de bases de datos o archivos de texto plano sin mecanismos de protección contra escritura.
+Tradicionalmente, los registros de acciones se guardan como entradas en una tabla convencional de base de datos o en una hoja de cálculo, pero al almacenar registros de esta forma es posible que una persona con acceso privilegiado modifique o borre silenciosamente las entradas para sus intereses personales. Por esto, se vuelve necesario implementar mecanismos de protección contra acciones de escritura y modificación interna.
 
-Análisis del escenario de riesgo en el que un usuario con privilegios administrativos o acceso directo al motor de base de datos puede alterar, reordenar o eliminar entradas históricas sin dejar evidencia de la manipulación.
+En el caso que un usuario con privilegios o una cuenta comprometida con acceso administrativo a la base de datos sea usada para alterar, reordenar o eliminar entradas de la tabla con los registros de acciones, no habrían restricciones que lo impida y además esto no dejaría ninguna evidencia de manipulación, comprometiendo así la credibilidad de estos sistemas de registros.
 
-Discusión sobre cómo la falta de garantías verificables de inmutabilidad compromete la validez probatoria de las bitácoras durante procesos de auditoría externa o investigaciones forenses.
+Al auditar sistemas de GRC, es imperativo garantizar la inmutabilidad de los registros de acciones, ya que esto es la principal evidencia de los esfuerzos puestos para el cumplimiento de la ley asociada, y si no se puede comprobar la validez de los registros, los procesos de auditorías e investigaciones se complican más de lo necesario.
 
 \subsubsection{Capacidad de Adaptación ante la Evolución Regulatoria}
 
-Descripción de la naturaleza dinámica del marco regulatorio en ciberseguridad, donde las autoridades publican periódicamente nuevas instrucciones generales, estándares técnicos y matrices de evaluación.
+La ley 21.663, como todas las leyes, está sujeta a derogaciones y reformas que pueden alterar los requisitos para cumplir con sus exigencias, ya sea afectando a la ley o publicando nuevas instrucciones, estándares o métodos de evaluación, como lo dictan las capacidades de la ANCI.
 
-Análisis del esfuerzo técnico requerido para incorporar actualizaciones normativas en sistemas rígidos sin sobrescribir ni invalidar el historial de evaluaciones realizadas bajo versiones anteriores.
+Al actualizar el sistema para adaptarlo a un cambio en la normativa, está presente el riesgo de perder lo anteriormente registrado. Es posible que se sobreescriba o invalide el historial de evaluaciones realizadas en versiones anteriores al cambiar una columna en tabla. Es por esto que un sistema rígido resistente al cambio pasa a ser una inconveniencia a la hora de trabajar con leyes y otros procesos cambiantes.
 
-Identificación de la necesidad de contar con mecanismos desacoplados que permitan sincronizar nuevas definiciones oficiales manteniendo la autonomía operacional en entornos con conectividad restringida.
+Por esto se vuelve importante la necesidad de contar con mecanismos desacoplados al sistema principal que permitan sincronizar de manera segura con versiones nuevas, manteniendo la capacidad del usuario para descartar cambios y de volver a versiones anteriores en caso de corrupción de datos, todo esto sin estar permanentemente conectado a entornos externos para reducir vulnerabilidades.
 
 \subsubsection{Limitaciones en el Trabajo Colaborativo y Coordinación de Equipos}
 
-Análisis de los problemas de coordinación que surgen cuando distintos perfiles organizacionales (oficiales de cumplimiento, analistas CSIRT, administradores y auditores externos) operan sobre los mismos procesos.
+En el trabajo colaborativo, todos los roles dependen de otros roles. Dentro de los roles definidos por la ley 21.663, el Oficial de Cumplimiento interpreta las exigencias de la ley y los instructivos de la ANCI, los pasa a controles internos y consolida evidencia para las fiscalizaciones, pero depende de los equipos técnicos para obtener documentos que lo respalden. El Equipo Técnico de respuesta ejecuta las medidas operativas de prevención, contiene ciberataques, recolecta IoCs y emite reportes al CSIRT nacional en periódos críticos, pero esta sujeto a los protocolos administrativos determinados por el Oficial de Cumplimiento. Los Administradores de Sistemas/Infraestructura implementan las configuraciones concretas que materializan los controles de seguridad, pero operan bajo la demanda de varias áreas de la organización, necesitando apoyo externo para mantener visibilidad clara de los requisitos legales que respaldan las tareas. Los Auditores Externos o Internos evalúan de forma independiente el diseño y la eficacia de los controles implementados, revisando registros y respaldos históricos, dependiendo de intermediarios que recopilen los datos necesarios. Cualquier problema interno de coordinación se puede transformar en un cuello de botella, y el control interno sin flujos claros complica la asignación de responsabilidades y extiende el tiempo para completar tareas. 
 
-Descripción de la ausencia de separación efectiva entre la ejecución técnica de una tarea y su verificación de cumplimiento, lo que genera conflictos de interés o aprobaciones informales.
+Cuando un usuario completa una tarea y nadie la revisa, se depende sólamente de quién la entregó para su correcta ejecución. Esto puede generar conflictos de interés o la ejecución parcial o directamente errónea de las tareas sin posibilidad de revisión. Por esto mismo se vuelve necesario tener una parte que complete la tarea y otra que la evalúe.
 
-Identificación de las demoras producidas por la falta de flujos de notificación contextualizados y controles de acceso granulares que delimiten las acciones permitidas para cada perfil.
+La falta de alertas y permisos dinámicos que delimiten las acciones que puede tomar un usuario produce demoras a la hora de coordinar entre usuarios, ya que sin alertas se debe mandar un aviso manualmente y sin permisos dinámicos es confuso administrar las responsabilidades asignadas y cambiar roles.
 
 \subsection{Objetivos del Proyecto}
 
+Con este contexto presentado, podemos determinar los siguientes objetivos para la presente memoria.
+
 \subsubsection{Objetivo General}
 
-Formulación del objetivo general orientado a diseñar e implementar una arquitectura de software modular, expandible y auditable para la gestión integral de cumplimiento en ciberseguridad alineada con la Ley N° 21.663, asegurando la trazabilidad inmutable de las operaciones, el control de acceso granular y la continuidad operativa.
+Diseñar e implementar un sistema para la gestión del cumplimiento de la ley 21.663, con arquitectura de software modular, expandible y auditable, asegurando una trazabilidad inmutable de las acciones, un control de acceso específico y su continuidad operativa.
 
 \subsubsection{Objetivos Específicos}
 
-Enumeración estructurada de los objetivos específicos del proyecto, vinculando el diagnóstico operacional con el diseño de la arquitectura desacoplada, la sincronización normativa, el motor lógico de controles, la reportabilidad de incidentes, el control de acceso por políticas, la bitácora encadenada y la automatización del ciclo de vida.
+Diseñar un sistema para la gestión de los documentos relevantes relacionados al reporte de incidentes y cumplimiento de la ley 21.663, sin pérdida de integridad referencial.
+
+Desarrollar un sistema de evaluación lógica de controles que permita mantener trazabilidad sobre las acciones tomadas para el cumplimiento de tareas asociadas a los controles.
+
+Aplicar una estructura de registros inmutables para evitar modificaciones ajenas y mantener integridad ante auditorias.
+
+Implementar un sistema de permisos basado en policies para mantener un control de acceso específico y seguro sobre el sistema.
+
+Agilizar el proceso de recopilación de la información y el reporte de incidentes asociado al cumplimiento de la ley 21.663
+
+Desarrollar un sistema de cumplimiento capaz de adaptarse ante la evolución de la ley 21.663 sin pérdida de datos significativa.
+
+
