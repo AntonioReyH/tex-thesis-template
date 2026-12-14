@@ -6,33 +6,48 @@
 
 % NOTE: Leer nota en el README sobre la font.
 
-\newcommand{\titulo}{Título de la memoria}
-\newcommand{\ciudad}{Ciudad} % e.g. Valparaíso
+\newcommand{\titulo}{Desarrollo de un sistema de la gobernanza, riesgo y cumplimiento enfocado a la Ley Marco de Ciberseguridad}
+\newcommand{\ciudad}{Santiago de Chile} % e.g. Valparaíso
 % TODO: Consultar el formato de los nombres:
-\newcommand{\nombrealumno}{Nombre del alumno}
-\newcommand{\nombreprofesor}{Nombre del profesor guía}
-\newcommand{\nombrecorreferente}{Nombre del correferente}
+\newcommand{\nombrealumno}{Antonio Rodrigo Nicolás Rey Hermosilla}
+\newcommand{\nombreprofesor}{Pedro Toledo Correa}
+\newcommand{\nombrecorreferente}{Jose Luis Martí}
 % Mes y año del examen
 \newcommand{\mesexamen}{Diciembre}
-\newcommand{\anioexamen}{20XX}
+\newcommand{\anioexamen}{2026}
 % Dedicatoria y agradecimientos
 \newcommand{\dedicatoria}{
-Considerando lo importancia de este trabajo para los alumnos, este apartado es para que el autor entregue palabras personales para dedicar este documento. La extensión puede ser de máximo una hoja y se deben mantener este formato, tipo y tamaño de letra.
+A mis padres y hermanas, Cecilia Yanette Hermosilla Sáez y Rodrigo Juan Cósme Rey Gallegos, Nicole Constanza Valentina Rey Hermosilla y Anastasia Victoria Rey Hermosilla por brindarme su amor incondicional, paciencia, apoyo y esfuerzo constante durante mi larga formación universitaria y toda mi vida. 
+
+A mis amigos cercanos fuera de la universidad, por acompañarme en cada etapa de este proceso, alegrar mis días, motivarme a seguir adelante en los momentos más exigentes y distraerme en los más estresantes. 
+
+A los amigos que conocí durante mi carrera, por compartir experiencias, aprendizajes, sufrimiento y buenos momentos a lo largo de estos años en la universidad.
+
+A la familia más distante que nunca dejó de apoyarme, darme ánimos y  brindarme de su amor en tiempos difíciles.
+
+A los familiares que ya no están en este mundo, que me dieron felicidad y experiencias valiosas en su vida, y permanecen en mis recuerdos incluso después.
 }
 \newcommand{\agradecimientos}{
-Considerando la importancia de este trabajo para los alumnos, este apartado se podrá incluir en el caso de que el autor desee agradecer a las personas que facilitaron alguna ayuda relevante en su trabajo para la realización de este documento. La extensión puede ser de máximo una hoja y se deben mantener este formato, tipo y tamaño de letra.
+En primer lugar, agradezco a mi profesor guía, Pedro Toledo Correa, por su orientación, disposición, observaciones críticas y sobre todo paciencia durante el desarrollo de esta memoria, los cuales fueron fundamentales para dar rigor técnico y claridad a este trabajo. Asimismo, agradezco a mi profesor correferente, Juan Luis Martí, por su tiempo y valiosos comentarios en la revisión final del documento.
+
+Agradezco profundamente a mi familia, en especial a Cecilia Yanette Hermosilla Sáez y Rodrigo Juan Cósme Rey Gallegos, Anastasia Victoria Rey Hermosilla y Nicole Constanza Valentina Rey Hermosilla, por brindarme las herramientas, el respaldo, el espacio y la tranquilidad necesarios para culminar mis estudios de Ingeniería Civil Informática en la Universidad Técnica Federico Santa María. 
+
+Agradezco encarecidamente a mis amigos más cercanos, Fernando Sepúlveda, Martín Parra, Sergio Martínez, Roberto Brito, Amado Luna, Victor, Josué, Diego Acevedo, Byron Prado, Sophía Escobar, Francisco Muñoz, Daniel Muñoz y Felipe Fernandez por su apoyo en mi periodo de aprendizaje. 
+
+Finalmente, extiendo mi gratitud a los docentes, funcionarios y compañeros del Departamento de Informática que contribuyeron directa o indirectamente a mi crecimiento profesional y personal durante mi paso por la universidad.
 }
+
 \newcommand{\resumen}{
-El resumen y las palabras clave no deben superar la mitad de la página, donde debe precisarse brevemente: 1) lo que el autor ha hecho, 2) cómo lo hizo (sólo si es importante detallarlo), 3) los resultados principales, 4) la relevancia de los resultados. El resumen es una representación abreviada, pero comprensiva de la memoria y debe informar sobre el objetivo, la metodología y los resultados del trabajo realizado.
+La promulgación de la Ley N° 21.663 exige a las organizaciones en Chile acreditar diligencia en ciberseguridad, gestionar controles verificables y reportar incidentes al CSIRT Nacional en plazos estrictos. Sin embargo, el uso de herramientas ofimáticas dispersas dificulta la trazabilidad de responsabilidades, compromete la integridad de los registros frente a modificaciones privilegiadas y retrasa la consolidación de reportes. Para resolver estas limitaciones, en la presente memoria se diseña e implementa una plataforma web modular y auditable basada en NestJS, React, MySQL y Prisma ORM. La solución integra sincronización bajo demanda con repositorios como fuentes de verdad, operación local sin necesidad de conectividad continua, árboles jerárquicos de evaluación lógica con doble validación, control de acceso dinámico por políticas atómicas, exportación de reportes de incidentes y un registro de acciones encadenado mediante el uso de hashes. Las pruebas funcionales, de autorización y de alteración directa en base de datos validaron la detección de manipulaciones en el historial, el bloqueo efectivo de accesos no autorizados y la recuperación íntegra del sistema mediante el uso de instantáneas y técnicas de rollback.
 }
 \newcommand{\resumeningles}{
-Corresponde a la traducción al idioma inglés del Resumen anterior. Sujeto a la misma regla de extensión del Resumen.
+The enactment of Chilean Law No. 21.663 requires organizations to demonstrate cybersecurity due diligence, manage verifiable controls, and report incidents to the National CSIRT within strict deadlines. However, relying on fragmented office tools hinders accountability traceability, leaves audit logs vulnerable to privileged tampering, and delays report consolidation. To address these gaps, this thesis presents the design and implementation of a modular and auditable web platform built with NestJS, React, MySQL, and Prisma ORM. The system integrates on-demand synchronization with versioned regulatory repositories, autonomous local operation without continuous internet access, logical evaluation trees with dual validation, dynamic policy-based access control, cibersecurity incident reports, and a hash-chained audit log. Functional, authorization, and direct database tampering tests validated the detection of unauthorized log alterations, real-time access enforcement, and full system recovery through atomic snapshots.
 }
 \newcommand{\palabrasclave}{
-Cinco es el máximo de palabras clave para describir los temas tratados en la memoria, ponerlas separadas por punto y comas.
+Ley N° 21.663; Gobernanza, Riesgo y Cumplimiento; Gestión de Incidentes; Auditoría Criptográfica; Control de Acceso Basado en Políticas.
 }
 \newcommand{\palabrasclaveingles}{
-Corresponde a la traducción al idioma inglés de Palabras Clave anteriores.
+Law No. 21.663; Governance, Risk, and Compliance; Incident Management; Cryptographic Audit Log; Policy-Based Access Control.
 }
 % @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@>
 
@@ -84,6 +99,9 @@ Corresponde a la traducción al idioma inglés de Palabras Clave anteriores.
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 
 \usepackage{array}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
 
 % Formato de las tablas de contenido
 \usepackage{tocbasic}
@@ -230,7 +248,6 @@ Corresponde a la traducción al idioma inglés de Palabras Clave anteriores.
 
 \newpage
 % Bibliografía estilo APA:
-\nocite{*}
 \bibliographystyle{apalike-es}
 \bibliography{bibliografia}{}
 

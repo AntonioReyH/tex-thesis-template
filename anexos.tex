@@ -1,13 +1,506 @@
 \secnumberlesssection{ANEXOS}
 
-\secnumberlesssubsection{Anexo A: Esquema Completo de Base de Datos (\texttt{schema.prisma})}
+En esta sección se adjuntan los artefactos técnicos complementarios que respaldan la implementación de la plataforma descrita a lo largo de la memoria: el modelo relacional completo en Prisma ORM junto con su diccionario de entidades, el catálogo de capacidades atómicas asignadas a los perfiles base y el gestor automatizado de despliegue, instantáneas atómicas y reversión.
 
-Presentación del código fuente comentado del modelo relacional implementado en Prisma ORM, detallando las entidades, relaciones, índices y reglas de integridad referencial del sistema.
+\secnumberlesssubsection{Anexo A: Esquema Completo y Diccionario de Base de Datos}
+
+Dado que el diagrama Entidad-Relación presentado en la Sección 3.6.2 resume las entidades y relaciones principales del sistema, a continuación se detallan los cinco dominios funcionales del modelo de datos en MySQL y se adjunta la definición completa de \texttt{schema.prisma}, incorporando los atributos de encadenamiento criptográfico en la bitácora y de trazabilidad en la sincronización normativa.
+
+\begin{itemize}
+    \item \textbf{Dominio de Identidad y Control de Acceso (\texttt{Policy}, \texttt{Usuario}):} Almacena las cuentas de usuario y las políticas dinámicas. La tabla \texttt{Policy} persiste en un campo JSON el arreglo de capacidades atómicas habilitadas, mientras que \texttt{Usuario} mantiene una clave foránea con restricción \texttt{Restrict} hacia su política vigente y un indicador de borrado lógico (\texttt{isActive}) para preservar la trazabilidad histórica sin eliminar cuentas.
+    \item \textbf{Dominio de Normativa y Documentación (\texttt{Norma}):} Consolida tanto las fuentes oficiales sincronizadas desde el repositorio remoto como las normativas internas de la organización. Incluye los campos \texttt{commitSha} y \texttt{notaSincronizacion} para auditar la versión externa importada, y mantiene una relación muchos a muchos (\texttt{N:M}) con los controles internos que la respaldan.
+    \item \textbf{Dominio de Evaluación de Controles (\texttt{Control}, \texttt{Evaluacion}, \texttt{Hito}):} Modela el seguimiento jerárquico de cumplimiento. La tabla \texttt{Hito} implementa una clave foránea autorreferenciada (\texttt{parentHitoId}) con borrado en cascada (\texttt{Cascade}), el operador booleano (\texttt{operadorLogico} con valores \texttt{AND} u \texttt{OR}) y doble referencia hacia \texttt{Usuario} (\texttt{asignadoAId} y \texttt{verificadoPorId}) con regla \texttt{SetNull} para sostener la segregación de funciones.
+    \item \textbf{Dominio de Gestión de Incidentes (\texttt{Incidente}, \texttt{PasoMitigacion}, \texttt{ReporteANCI}):} Registra el ciclo de vida de los incidentes de ciberseguridad, sus pasos secuenciales de mitigación y las versiones de informes generados en formato Markdown (\texttt{contenidoMd}) para su remisión ante el CSIRT Nacional.
+    \item \textbf{Dominio de Entidades Transversales (\texttt{AuditLog}, \texttt{ArchivoAdjunto}, \texttt{Comentario}, \texttt{Notificacion}):} Provee capacidades comunes de auditoría, evidencia documental y colaboración. La tabla \texttt{AuditLog} implementa el encadenamiento secuencial mediante \texttt{hashAnterior} (iniciado desde el bloque génesis) y \texttt{hashActual} (SHA-256), mientras que \texttt{ArchivoAdjunto} y \texttt{Comentario} emplean claves foráneas opcionales (\textit{nullable}) para acoplarse de forma extensible a normativas, controles, hitos e incidentes.
+\end{itemize}
+
+\begin{small}
+\begin{verbatim}
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. IDENTIDAD Y CONTROL DE ACCESO
+model Policy {
+  id          Int       @id @default(autoincrement())
+  codigo      String    @unique @default(uuid())
+  nombre      String    @unique
+  descripcion String?   @db.Text
+  capacidades Json
+  isActive    Boolean   @default(true)
+  usuarios    Usuario[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Usuario {
+  id                      Int              @id @default(autoincrement())
+  codigo                  String           @unique @default(uuid())
+  nombre                  String
+  email                   String           @unique
+  passwordHash            String
+  estado                  String           @default("Activo")
+  isActive                Boolean          @default(true)
+  ultimoAcceso            DateTime?
+  policyId                Int
+  policy                  Policy           @relation(fields: [policyId],
+                            references: [id], onDelete: Restrict)
+  logsGenerados           AuditLog[]
+  evidenciasSubidas       ArchivoAdjunto[]
+  comentariosHechos       Comentario[]
+  normasCreadas           Norma[]
+  controlesCreados        Control[]
+  hitosAsignados          Hito[]           @relation("HitoAsignado")
+  hitosVerificados        Hito[]           @relation("HitoVerificado")
+  incidentesCreados       Incidente[]
+  reportesANCIEmitidos    ReporteANCI[]
+  notificacionesRecibidas Notificacion[]   @relation("NotifUsuario")
+  notificacionesCreadas   Notificacion[]   @relation("NotifCreador")
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+}
+
+// 2. NORMATIVA Y GESTION DOCUMENTAL
+model Norma {
+  id                 Int              @id @default(autoincrement())
+  codigo             String           @unique
+  tipo               String           // 'Ley Oficial' | 'Norma Interna'
+  titulo             String
+  descripcion        String?          @db.Text
+  estado             String           @default("Vigente")
+  versionActual      String           @default("1.0")
+  commitSha          String?
+  notaSincronizacion String?          @db.Text
+  isActive           Boolean          @default(true)
+  creadoPorId        Int?
+  creadoPor          Usuario?         @relation(fields: [creadoPorId],
+                       references: [id], onDelete: SetNull)
+  archivos           ArchivoAdjunto[]
+  comentarios        Comentario[]
+  controlesAsociados Control[]        @relation("ControlNormas")
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+}
+
+// 3. EVALUACION DE CONTROLES E HITOS
+model Control {
+  id                Int              @id @default(autoincrement())
+  codigo            String           @unique
+  descripcion       String           @db.Text
+  estado            String           @default("No Implementado")
+  requiereEnvioANCI Boolean          @default(false)
+  isActive          Boolean          @default(true)
+  creadoPorId       Int?
+  creadoPor         Usuario?         @relation(fields: [creadoPorId],
+                      references: [id], onDelete: SetNull)
+  normasAsociadas   Norma[]          @relation("ControlNormas")
+  hitos             Hito[]
+  archivosGenerales ArchivoAdjunto[]
+  comentarios       Comentario[]
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
+
+model Evaluacion {
+  id                Int          @id @default(autoincrement())
+  codigo            String       @unique
+  reglaEvaluar      String       @db.Text
+  estadoAuditoria   String       @default("Pendiente de Revision")
+  isActive          Boolean      @default(true)
+  hitosComprobables Hito[]
+  comentarios       Comentario[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model Hito {
+  id              Int              @id @default(autoincrement())
+  codigo          String           @unique @default(uuid())
+  descripcion     String           @db.Text
+  operadorLogico  String           @default("AND") // 'AND' | 'OR'
+  implementada    Boolean          @default(false)
+  verificada      Boolean          @default(false)
+  asignadoAId     Int?
+  asignadoA       Usuario?         @relation("HitoAsignado",
+                    fields: [asignadoAId], references: [id], onDelete: SetNull)
+  verificadoPorId Int?
+  verificadoPor   Usuario?         @relation("HitoVerificado",
+                    fields: [verificadoPorId], references: [id], onDelete: SetNull)
+  parentHitoId    Int?
+  parentHito      Hito?            @relation("Subtareas",
+                    fields: [parentHitoId], references: [id], onDelete: Cascade)
+  subtareas       Hito[]           @relation("Subtareas")
+  controlId       Int?
+  control         Control?         @relation(fields: [controlId],
+                    references: [id], onDelete: Cascade)
+  evaluacionId    Int?
+  evaluacion      Evaluacion?      @relation(fields: [evaluacionId],
+                    references: [id], onDelete: Cascade)
+  archivos        ArchivoAdjunto[]
+  comentarios     Comentario[]
+}
+
+// 4. GESTION DE INCIDENTES Y REPORTES ANCI
+model Incidente {
+  id                 Int              @id @default(autoincrement())
+  codigo             String           @unique
+  tipo               String
+  descripcion        String           @db.Text
+  nivel              String
+  estado             String           @default("Registrado")
+  fechaCreacion      DateTime         @default(now())
+  fechaUltimaEdicion DateTime         @updatedAt
+  fechaOcurrencia    DateTime
+  estadoReporteANCI  String           @default("No Generado")
+  isActive           Boolean          @default(true)
+  creadoPorId        Int?
+  creadoPor          Usuario?         @relation(fields: [creadoPorId],
+                       references: [id], onDelete: SetNull)
+  pasosMitigacion    PasoMitigacion[]
+  reportesGenerados  ReporteANCI[]
+  comentarios        Comentario[]
+}
+
+model PasoMitigacion {
+  id          Int          @id @default(autoincrement())
+  codigo      String       @unique @default(uuid())
+  descripcion String
+  completada  Boolean      @default(false)
+  incidenteId Int
+  incidente   Incidente    @relation(fields: [incidenteId],
+                references: [id], onDelete: Cascade)
+  comentarios Comentario[]
+}
+
+model ReporteANCI {
+  id              Int       @id @default(autoincrement())
+  codigo          String    @unique @default(uuid())
+  version         Int
+  estado          String
+  archivoUrl      String
+  contenidoMd     String?   @db.LongText
+  fechaGeneracion DateTime  @default(now())
+  generadoPorId   Int?
+  generadoPor     Usuario?  @relation(fields: [generadoPorId],
+                    references: [id], onDelete: SetNull)
+  incidenteId     Int
+  incidente       Incidente @relation(fields: [incidenteId],
+                    references: [id], onDelete: Cascade)
+}
+
+// 5. ENTIDADES TRANSVERSALES Y AUDITORIA
+model AuditLog {
+  id            Int      @id @default(autoincrement())
+  usuarioId     Int?
+  usuario       Usuario? @relation(fields: [usuarioId],
+                  references: [id], onDelete: SetNull)
+  entidadTipo   String
+  entidadId     String
+  tipoHistorial String
+  accion        String   @db.Text
+  detallesJson  Json?
+  notaContexto  String?  @db.Text
+  archivoVinc   String?
+  hashAnterior  String   // Inicia en el valor fijo del bloque genesis
+  hashActual    String   @unique // Resumen SHA-256 canonico
+  timestamp     DateTime @default(now())
+}
+
+model ArchivoAdjunto {
+  id          Int      @id @default(autoincrement())
+  codigo      String   @unique @default(uuid())
+  nombre      String
+  fileUrl     String
+  isArchived  Boolean  @default(false)
+  subidoPorId Int?
+  subidoPor   Usuario? @relation(fields: [subidoPorId],
+                references: [id], onDelete: SetNull)
+  normaId     Int?
+  norma       Norma?   @relation(fields: [normaId],
+                references: [id], onDelete: Cascade)
+  controlId   Int?
+  control     Control? @relation(fields: [controlId],
+                references: [id], onDelete: Cascade)
+  hitoId      Int?
+  hito        Hito?    @relation(fields: [hitoId],
+                references: [id], onDelete: Cascade)
+  fechaSubida DateTime @default(now())
+}
+
+model Comentario {
+  id               Int             @id @default(autoincrement())
+  codigo           String          @unique @default(uuid())
+  texto            String          @db.Text
+  autorId          Int?
+  autor            Usuario?        @relation(fields: [autorId],
+                     references: [id], onDelete: SetNull)
+  normaId          Int?
+  norma            Norma?          @relation(fields: [normaId],
+                     references: [id], onDelete: Cascade)
+  controlId        Int?
+  control          Control?        @relation(fields: [controlId],
+                     references: [id], onDelete: Cascade)
+  evaluacionId     Int?
+  evaluacion       Evaluacion?     @relation(fields: [evaluacionId],
+                     references: [id], onDelete: Cascade)
+  hitoId           Int?
+  hito             Hito?           @relation(fields: [hitoId],
+                     references: [id], onDelete: Cascade)
+  incidenteId      Int?
+  incidente        Incidente?      @relation(fields: [incidenteId],
+                     references: [id], onDelete: Cascade)
+  pasoMitigacionId Int?
+  pasoMitigacion   PasoMitigacion? @relation(fields: [pasoMitigacionId],
+                     references: [id], onDelete: Cascade)
+  fecha            DateTime        @default(now())
+}
+
+model Notificacion {
+  id               Int       @id @default(autoincrement())
+  titulo           String
+  descripcion      String?   @db.Text
+  modulo           String
+  rutaDestino      String
+  completada       Boolean   @default(false)
+  notaCompletacion String?   @db.Text
+  fechaCreacion    DateTime  @default(now())
+  fechaCompletada  DateTime?
+  usuarioId        Int
+  usuario          Usuario   @relation("NotifUsuario",
+                     fields: [usuarioId], references: [id], onDelete: Cascade)
+  creadoPorId      Int?
+  creadoPor        Usuario?  @relation("NotifCreador",
+                     fields: [creadoPorId], references: [id], onDelete: SetNull)
+}
+\end{verbatim}
+\end{small}
 
 \secnumberlesssubsection{Anexo B: Catálogo de Capacidades y Matriz de Políticas Base}
 
-Descripción tabular del conjunto completo de capacidades atómicas definidas en el catálogo de autorización y su asignación inicial a los perfiles base durante el poblamiento del sistema.
+Para materializar la segregación de funciones evaluada en el Capítulo 4, el sistema inicializa un catálogo cerrado de capacidades atómicas agrupadas en los cuatro perfiles organizacionales base (\texttt{Super\_Admin}, \texttt{Oficial\_Cumplimiento}, \texttt{Encargado\_CSIRT} y \texttt{Auditor\_Externo}). En la Tabla \ref{tab:matriz_capacidades_base} se detalla la asignación inicial cargada durante el poblamiento de la base de datos.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{4.6cm} p{5.0cm} c c c c}
+\hline
+\textbf{Capacidad Atómica} & \textbf{Descripción Funcional} & \textbf{Super\_Admin} & \textbf{Oficial\_Cump.} & \textbf{Encargado\_CSIRT} & \textbf{Auditor\_Ext.} \\
+\hline
+\texttt{normas:read} & Consultar leyes oficiales, normas internas y visor PDF & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+\texttt{normas:write} & Cargar normativa interna y actualizar versiones PDF & \checkmark & \checkmark & -- & -- \\
+\hline
+\texttt{normas:sync} & Ejecutar sincronización bajo demanda con repositorio oficial & \checkmark & \checkmark & -- & -- \\
+\hline
+\texttt{controles:read} & Visualizar matrices de control, árboles de hitos y evidencias & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+\texttt{controles:write} & Crear controles, estructurar hitos y operadores \texttt{AND}/\texttt{OR} & \checkmark & \checkmark & -- & -- \\
+\hline
+\texttt{hitos:execute} & Marcar hitos técnicos como implementados y adjuntar evidencia & \checkmark & -- & \checkmark & -- \\
+\hline
+\texttt{hitos:verify} & Aprobar o rechazar formalmente la verificación de hitos ejecutados & \checkmark & \checkmark & -- & -- \\
+\hline
+\texttt{incidentes:read} & Consultar registro de incidentes, IoCs y planes de mitigación & \checkmark & \checkmark & \checkmark & \checkmark \\
+\hline
+\texttt{incidentes:write} & Registrar incidentes y actualizar pasos de mitigación & \checkmark & -- & \checkmark & -- \\
+\hline
+\texttt{incidentes:export\_anci} & Generar y exportar reportes regulatorios ANCI en Markdown & \checkmark & \checkmark & \checkmark & -- \\
+\hline
+\texttt{audit:read} & Consultar bitácora encadenada, \textit{Head Hash} y verificador interno & \checkmark & \checkmark & -- & \checkmark \\
+\hline
+\texttt{audit:export} & Exportar registros completos de auditoría en formato CSV & \checkmark & \checkmark & -- & \checkmark \\
+\hline
+\texttt{iam:manage} & Crear perfiles, modificar políticas y administrar usuarios & \checkmark & -- & -- & -- \\
+\hline
+\end{tabular}%
+}
+\caption{Catálogo de capacidades atómicas y asignación inicial a los perfiles base del sistema}
+\label{tab:matriz_capacidades_base}
+\end{table}
 
 \secnumberlesssubsection{Anexo C: Script de Despliegue, \textit{Snapshots} y \textit{Rollback}}
 
-Inclusión del código fuente comentado del gestor automatizado de ciclo de vida en Bash, documentando los comandos empleados para la instalación limpia, respaldos atómicos y reversión ante fallos.
+Para automatizar la operación del sistema en servidores locales sin depender de herramientas externas de orquestación, se implementó un gestor interactivo de ciclo de vida en Bash. Este script administra las credenciales en un archivo protegido (\texttt{.deploy\_config}), mantiene un registro histórico de instantáneas en formato JSON (\texttt{history.json}) y orquesta la instalación limpia desde cero, las actualizaciones encadenadas con respaldo preventivo, la generación de instantáneas atómicas (\texttt{mysqldump} más el directorio \texttt{uploads}) y la reversión ante fallos.
+
+\begin{small}
+\begin{verbatim}
+#!/bin/bash
+
+BASE_DIR=$(pwd)
+CONFIG_FILE="$BASE_DIR/.deploy_config"
+APP_DIR="$BASE_DIR/app"
+SNAPSHOT_DIR="$BASE_DIR/snapshots"
+HISTORY_FILE="$SNAPSHOT_DIR/history.json"
+LOGS_DIR="$BASE_DIR/service_logs"
+
+mkdir -p "$SNAPSHOT_DIR" "$APP_DIR" "$LOGS_DIR"
+if [ ! -f "$HISTORY_FILE" ]; then echo "[]" > "$HISTORY_FILE"; fi
+
+# ASISTENTE DE CONFIGURACION INICIAL
+function setup_config() {
+    read -p "1. Host de MySQL [localhost]: " input_host
+    DB_HOST=${input_host:-localhost}
+    read -p "2. Puerto de MySQL [3306]: " input_port
+    DB_PORT=${input_port:-3306}
+    read -p "3. Usuario de MySQL [root]: " input_user
+    DB_USER=${input_user:-root}
+
+    while true; do
+        read -s -p "4. Contrasena de MySQL (obligatoria): " input_pass
+        echo ""
+        [ -n "$input_pass" ] && DB_PASS="$input_pass" && break
+    done
+
+    read -p "5. Nombre de la Base de Datos [cibercompliance_db]: " input_db
+    DB_NAME=${input_db:-cibercompliance_db}
+
+    default_jwt=$(head -c 24 /dev/urandom | base64 \
+      | tr -dc 'a-zA-Z0-9' | head -c 32)
+    read -p "6. Clave secreta JWT [$default_jwt]: " input_jwt
+    JWT_SECRET=${input_jwt:-$default_jwt}
+
+    read -p "7. URL del repositorio GitHub: " input_repo
+    REPO_URL=${input_repo:-"https://github.com/AntonioReyH/CiberCompliance.git"}
+    read -p "8. Rama principal por defecto [main]: " input_branch
+    BRANCH_DEFAULT=${input_branch:-main}
+
+    cat <<EOF > "$CONFIG_FILE"
+DB_HOST="$DB_HOST"
+DB_PORT="$DB_PORT"
+DB_USER="$DB_USER"
+DB_PASS="$DB_PASS"
+DB_NAME="$DB_NAME"
+JWT_SECRET="$JWT_SECRET"
+REPO_URL="$REPO_URL"
+BRANCH_DEFAULT="$BRANCH_DEFAULT"
+EOF
+    chmod 600 "$CONFIG_FILE"
+}
+
+[ ! -f "$CONFIG_FILE" ] && setup_config
+source "$CONFIG_FILE"
+
+mysql_exec() {
+    MYSQL_PWD="$DB_PASS" mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "$@"
+}
+
+function inject_env() {
+    local conn="mysql://${DB_USER}:${DB_PASS}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
+    cat <<EOF > "$APP_DIR/compliance-backend/.env"
+DATABASE_URL="$conn"
+JWT_SECRET="$JWT_SECRET"
+PORT=3001
+EOF
+    mkdir -p "$APP_DIR/compliance-backend/uploads"
+}
+
+function stop_services() {
+    fuser -k 3001/tcp >/dev/null 2>&1
+    fuser -k 5173/tcp >/dev/null 2>&1
+    pkill -f "nest start" >/dev/null 2>&1
+    pkill -f "vite" >/dev/null 2>&1
+    sleep 2
+}
+
+function start_services() {
+    cd "$APP_DIR/compliance-backend" || exit
+    nohup npm run start:dev > "$LOGS_DIR/backend.log" 2>&1 &
+    cd "$APP_DIR/compliance-frontend" || exit
+    nohup npm run dev -- --host > "$LOGS_DIR/frontend.log" 2>&1 &
+    cd "$BASE_DIR" || exit
+    sleep 4
+}
+
+# 1. INSTALACION LIMPIA DESDE CERO
+function instalacion_limpia() {
+    local target_ref="${1:-$BRANCH_DEFAULT}"
+    stop_services
+    mysql_exec -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; \
+      CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 \
+      COLLATE utf8mb4_unicode_ci;"
+    rm -rf "$APP_DIR"
+    git clone --branch "$target_ref" --depth 1 "$REPO_URL" "$APP_DIR"
+    inject_env
+
+    cd "$APP_DIR/compliance-backend" && npm install --silent
+    npx prisma generate
+    npx prisma migrate deploy
+    npx prisma db seed
+
+    cd "$APP_DIR/compliance-frontend" && npm install --silent
+    cd "$BASE_DIR" && start_services
+}
+
+# 2. ACTUALIZACION CON RESPALDO PREVENTIVO
+function actualizar_sistema() {
+    local target_ref="${1:-$BRANCH_DEFAULT}"
+    crear_snapshot "Respaldo automatico previo a upgrade ($target_ref)"
+    stop_services
+
+    cd "$APP_DIR"
+    git fetch --all --tags && git checkout "$target_ref"
+    git pull origin "$target_ref" 2>/dev/null
+    inject_env
+
+    cd "$APP_DIR/compliance-backend" && npm install --silent
+    npx prisma generate && npx prisma migrate deploy
+    cd "$APP_DIR/compliance-frontend" && npm install --silent
+    cd "$BASE_DIR" && start_services
+}
+
+# 3. SNAPSHOT ATOMICO (MYSQL + UPLOADS)
+function crear_snapshot() {
+    local desc="${1:-Snapshot manual}"
+    local ver_actual=$(jq -r '.version // "1.0.0"' \
+      "$APP_DIR/compliance-backend/package.json")
+    local fecha_file=$(date '+%Y%m%d_%H%M%S')
+    local fecha_json=$(date '+%Y-%m-%d %H:%M:%S')
+    local pack_file="snap_v${ver_actual}_${fecha_file}.tar.gz"
+
+    MYSQL_PWD="$DB_PASS" mysqldump -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" \
+      --single-transaction "$DB_NAME" > "$SNAPSHOT_DIR/db_backup.sql"
+    mkdir -p "$APP_DIR/compliance-backend/uploads"
+    tar -czf "$SNAPSHOT_DIR/$pack_file" -C "$SNAPSHOT_DIR" db_backup.sql \
+      -C "$APP_DIR/compliance-backend" uploads
+    rm -f "$SNAPSHOT_DIR/db_backup.sql"
+
+    local uuid=$(cat /proc/sys/kernel/random/uuid)
+    jq ". += [{\"id\":\"$uuid\", \"version\":\"v$ver_actual\", \
+      \"fecha\":\"$fecha_json\", \"descripcion\":\"$desc\", \
+      \"archivo\":\"$pack_file\", \"eliminado\":false}]" \
+      "$HISTORY_FILE" > tmp.json && mv tmp.json "$HISTORY_FILE"
+}
+
+# 4. ROLLBACK A SNAPSHOT ANTERIOR
+function ejecutar_rollback() {
+    local target_archivo="$1"
+    local temp_restore="$BASE_DIR/temp_restore"
+    stop_services
+
+    rm -rf "$temp_restore" && mkdir -p "$temp_restore"
+    tar -xzf "$SNAPSHOT_DIR/$target_archivo" -C "$temp_restore"
+
+    mysql_exec -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; \
+      CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 \
+      COLLATE utf8mb4_unicode_ci;"
+    mysql_exec "$DB_NAME" < "$temp_restore/db_backup.sql"
+
+    rm -rf "$APP_DIR/compliance-backend/uploads"
+    if [ -d "$temp_restore/uploads" ]; then
+        mv "$temp_restore/uploads" "$APP_DIR/compliance-backend/uploads"
+    else
+        mkdir -p "$APP_DIR/compliance-backend/uploads"
+    fi
+    rm -rf "$temp_restore"
+
+    cd "$APP_DIR/compliance-backend" && npx prisma generate
+    cd "$BASE_DIR" && start_services
+}
+\end{verbatim}
+\end{small}

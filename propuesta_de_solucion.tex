@@ -2,150 +2,199 @@
 
 \subsection{Requerimientos y Delimitación del Alcance de la Solución}
 
-Introducción a la especificación técnica de la plataforma, vinculando las problemáticas de industria diagnosticadas en el primer capítulo con las capacidades que debe proveer el sistema.
+En esta sección, se van a traducir las problemáticas descritas en la definición del problema y las brechas identificadas en el estado del arte en especificaciones técnicas del sistema a desarrollar. Este diseño busca resolver la dispersión de documentos, la falta de trazabilidad sobre las acciones tomadas por distintos usuarios, y la vulnerabilidad de los registros de acciones frente a modificaciones internas, manteniendo la capacidad de operar el sistema en entornos cerrados sin depender continuamente de servicios externos.
 
-Explicación del criterio de priorización empleado para definir qué procesos críticos de cumplimiento y respuesta a incidentes se resuelven en esta solución.
+El criterio de priorización empleado corresponde a la necesidad de unificar el ciclo del cumplimiento normativo y la respuesta ante incidentes de ciberseguridad. Con este criterio se quiere asegurar que la organización que use la plataforma cuente con una base autónoma y verificable, que sea expandible a futuro.
 
 \subsubsection{Requerimientos Funcionales y No Funcionales}
 
-Especificación de los requerimientos funcionales del sistema, abarcando la gestión centralizada de fuentes normativas, el seguimiento jerárquico de controles, la gestión de incidentes con generación de reportes ANCI, la administración dinámica de usuarios y políticas, y la consulta de bitácoras.
+Respecto a los requerimientos funcionales, el sistema tiene que centralizar la gestión de leyes, reglamentos y normas internas, integrando con un control de versiones y su visualización, permitir la evaluación de controles mediante árboles lógicos de tareas, gestionar el proceso de reacción ante incidentes permitiendo exportar reportes estandarizados para el ente regulador, administrar usuarios por medio de políticas de acceso creadas y configuradas personalmente, y registrar de manera auditable las acciones relevantes que hayan ocurrido en el sistema.
 
-Especificación de los requerimientos no funcionales críticos que condicionan el diseño arquitectónico: integridad y trazabilidad histórica de registros, segregación estricta de privilegios, extensibilidad modular y capacidad de operación autónoma sin conexión permanente a internet.
+Para los requerimientos no funcionales del sistema, la arquitectura debe asegurar la integridad y verificabilidad de los registros de las acciones, ser capaz de aplicar una separación estricta de permisos entre diferentes roles, mantener un diseño modular que permita añadir nuevos módulos o entidades sin modificar el núcleo del sistema, y permitir el funcionamiento autónomo en entornos locales sin necesitar una conexión constante al exterior.
 
-Presentación tabular o estructurada de los identificadores de requerimiento para facilitar su posterior verificación durante la etapa de validación.
+En la siguiente tabla se ordenan los requerimientos funcionales (FX) y no funcionales (NX) definidos para el sistema, los cuales servirán para evaluar el cumplimiento de la solución propuesta:
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{2.2cm} p{4.2cm} p{9.6cm}}
+\hline
+\textbf{ID} & \textbf{Nombre} & \textbf{Descripción} \\
+\hline
+\textbf{F1} &  Centralizar la gestión de leyes, reglamentos y normas internas & Permitir consultar repositorios oficiales versionados, detectar diferencias normativas y almacenar copias locales con notas de contexto y versión. \\
+\hline
+\textbf{F2} & Versionamiento documental y visualización & Permitir cargar, versionar y previsualizar documentos PDF de normativa interna y evidencias directamente en la interfaz. \\
+\hline
+\textbf{F3} & Evaluación de controles ordenada & Permitir construir árboles multinivel de hitos y subtareas con evaluación lógica (AND, OR) y permitir que ejecutores completen tareas y revisores las validen. \\
+\hline
+\textbf{F4} & Gestión de incidentes y reportes estandarizados & Permitir registrar nuevos incidentes, gestionar planes de mitigación vinculados al estado del incidente y exportar reportes técnicos en formato Markdown para posterior envío a entidades relevantes. \\
+\hline
+\textbf{F5} & Administración de usuarios con uso de políticas dinámicas & Permitir crear, configurar perfiles y asignarles capacidades específicas de acceso sin modificar el código fuente ni reiniciar el servidor. \\
+\hline
+\textbf{F6} & Registro de acciones auditable & Permitir visualizar el registro de acciones, consultar el hash de cada entrada y exportar registros en formato CSV para permitir una auditoría externa. \\
+\hline
+\textbf{N1} & Integridad y verificabilidad de registros & Encadenar las entradas de auditoría mediante un hash SHA-256 bajo un esquema de solo adición para evidenciar alteraciones privilegiadas. \\
+\hline
+\textbf{N2} & Autorización estricta de permisos & Validar los permisos vigentes del usuario contra la base de datos en cada petición HTTP y reflejarlos en la interfaz. \\
+\hline
+\textbf{N3} & Expandibilidad modular & Permitir la evolución del esquema de datos mediante migraciones versionadas, respaldos atómicos y procedimientos de reversión, no afectando módulos sin relación. \\
+\hline
+\textbf{N4} & Autonomía operacional de módulos & Permitir la operación completa de todos los módulos locales sin requerir conexión continua a internet tras sincronizar con fuentes externas. \\
+\hline
+\end{tabular}%
+}
+\caption{Requerimientos funcionales y no funcionales de la solución}
+\label{tab:requerimientos_sistema}
+\end{table}
 
 \subsubsection{Delimitación del Alcance: Funcionalidades Implementadas y Descartadas}
 
-Detalle de las capacidades incluidas dentro del límite del proyecto, enfatizando la cobertura completa del ciclo documental, la evaluación lógica de controles, el flujo colaborativo de revisión y la verificación externa de registros.
+En el alcance del proyecto se incluye la implementación de una aplicación web cliente-servidor, un repositorio documental con capacidad de visualización interna, un sistema de árboles de evaluación de tareas lógico, un flujo colaborativo a través de notificaciones, gestión de incidentes de ciberseguridad con capacidad de exportación de reportes, control de acceso por políticas dinámicas asignadas a usuarios, registro de acciones encadenada por hashes con capacidad de verificación externa, y herramientas de despliegue y respaldo del sistema.
 
-Identificación de las funcionalidades deliberadamente excluidas del alcance actual —tales como la integración en tiempo real con plataformas SIEM, la gestión de derechos ARCO sobre datos personales y la autenticación multifactor (MFA)— junto con su justificación técnica.
+Se descartaron deliberadamente funcionalidades previamente consideradas como la conexión directa a plataformas de manejo de eventos y la seguridad de la información (SIEM) y sus alertas, el uso de autenticación multifactor para acceder al sistema, y hasta la gestión de los derechos ARCO sobre la protección de datos personales. Estas funcionalidades fueron descartadas debido a que requieren integraciones con servicios de terceros particulares para cada organización, o responden a marcos regulatorios distintos al de la ley 21.663 que no pudieron ser incluidos sin salirse de la simplicidad del sistema propuesto.
 
-Argumentación de cómo esta delimitación permite mantener una arquitectura autocontenida ("modo isla"), evitando dependencias externas críticas y asegurando la operatividad continua en redes aisladas o restringidas.
+Al reducir el alcance del proyecto, se logra mantener una arquitectura autónoma capaz de operar en redes desconectadas o restringidas del internet, evitando así dependencias externas posiblemente vulnerables y asegurando la disponibilidad continua de un sistema especializado en el manejo de la ley 21.663, durante incidentes de ciberseguridad.
 
 \subsection{Metodología de Desarrollo}
 
+Para organizar la construcción de la plataforma y solventar incertidumbres técnicas antes de completar la versión definitiva del proyecto, se usó una metodología del trabajo basada en ciclos de desarrollo cortos de implementación de funciones y su prueba.
+
 \subsubsection{Enfoque Iterativo e Incremental}
 
-Descripción del proceso de desarrollo estructurado en ciclos iterativos, donde cada incremento añade capacidades funcionales completas sobre una base estable y verificada.
+El desarrollo fue estructurado en iteraciones sucesivas en las que cada ciclo añadió una nueva función completa sobre una base estable y probada en cada ciclo anterior. En lugar de diseñar todo el sistema de una sola vez, el desarrollo inició con un núcleo mínimo de persistencia y autenticación sobre el cual se fueron añadiendo progresivamente los módulos correspondientes a la gestión normativa, evaluación de controles, manejo de incidentes y registros auditables.
 
-Explicación de cómo la construcción temprana de prototipos acotados permitió validar riesgos técnicos —específicamente la sincronización con repositorios Git y el versionamiento de esquemas de base de datos— antes de consolidar la arquitectura definitiva.
+Durante las primeras iteraciones se construyeron prototipos mínimos para validar dos puntos de riesgo técnico considerable: la consulta y comparación de archivos JSON desde repositorios externos en Git, y la aplicación de migraciones de esquemas de base de datos en MySQL sin perder registros existentes, con la capacidad para volver a versiones anteriores del esquema sin comprometer el funcionamiento del sistema más allá de la pérdida de datos ingresados después de toma de la instantánea usada para volver. Validar estas mecánicas en etapas tempranas del desarrollo permitió ajustar el modelo de datos antes de seguir con los otros requerimientos.
 
-Detalle de la estrategia de refinamiento continuo del modelo de datos y de los mecanismos de seguridad a medida que se incorporaron nuevos requerimientos de trazabilidad y colaboración.
+A medida que se completaron los ciclos de desarrollo centrales, el modelo relacional y los mecanismos de seguridad también fueron mejorando de forma incremental, incorporando funciones como la segregación entre la ejecución y verificación de tareas, el cálculo de diferencias en ediciones a árboles y el encadenamiento usando hashes de los registros de acciones.
 
 \subsection{Decisiones Tecnológicas y Análisis de Compromisos (\textit{Trade-offs})}
 
-Introducción al proceso de selección del conjunto tecnológico, explicando cómo cada elección responde a compromisos explícitos entre mantenibilidad, rigor de tipado, consistencia de datos y facilidad de despliegue.
+Para seleccionar las herramientas y tecnologías del conjunto tecnológico (stack), se usaron criterios técnicos concentrados en mantener la consistencia de datos, usar un tipado estático entre las capas del sistema, asegurar la facilidad del mantenimiento de los módulos y mantener la simplicidad para desplegar el sistema en entornos locales.
 
 \subsubsection{Selección del \textit{Framework} Backend: NestJS y TypeScript}
 
-Fundamentación de la elección de NestJS sobre Node.js como entorno de ejecución del servidor, destacando su arquitectura modular inspirada en principios de inyección de dependencias.
+Para el desarrollo del servidor (backend) se eligió NestJS \cite{nestjs2024} sobre el entorno de ejecución Node.js, debido a que este framework presenta una arquitectura modular basada en la inyección de dependencias, permitiendo separar a los controladores que reciben peticiones HTTP, los servicios que ejecutan la lógica de negocio, y los interceptores transversales.
 
-Análisis comparativo frente a alternativas minimalistas (como Express sin estructura impuesta), justificando cómo la organización en módulos, controladores, servicios y \textit{Guards} transversales reduce el acoplamiento a medida que el sistema crece.
+Con otras alternativas minimalistas como Express, que ofrece libertad total de desarrollo pero no define una estructura estándar, NestJS presenta una curva de aprendizaje y configuración inicial mayor, pero mantiene un orden claro a medida que se agregan nuevos módulos. Además, el soporte nativo de NestJS para implementar guardias (Guards) permite utilizarlos para facilitar la verificación de permisos en todas las rutas sin la necesidad de duplicar validaciones.
 
-Evaluación del aporte de TypeScript en el backend para garantizar contratos de datos estrictos entre la capa de transporte HTTP y la lógica de negocio.
+El uso del lenguaje de programación TypeScript en todo el backend, permite definir estructuras estrictas mediante objetos de transferencia de datos (DTO) sobre los datos que puedan entrar o salir del sistema, asegurando que los datos recibidos desde la API cumplan con las estructuras esperadas antes de siquiera interactuar con la base de datos.
 
 \subsubsection{Estrategia de Persistencia: MySQL y Prisma ORM}
 
-Argumentación de la elección de un motor relacional (MySQL) frente a bases de datos documentales NoSQL, priorizando las transacciones ACID, la consistencia fuerte y la integridad referencial entre normas, controles, hitos e incidentes.
+Para administrar el almacenamiento de datos, se optó por usar el sistema de gestión de bases de datos relacionales MySQL, en lugar de bases de datos documentales NoSQL. Debido a que el contexto del desarrollo exige relacionar de forma estricta leyes, controles, hitos, evidencias, incidentes, usuarios y registros de acciones, las transacciones ACID y el uso de claves foráneas características de bases de datos relacionales resultan fundamentales para evitar registros sin relaciones o  estados inconsistentes entre tablas.
 
-Explicación del uso de Prisma ORM como capa de acceso a datos, destacando la generación automática de tipos estáticos a partir de un esquema declarativo centralizado (\texttt{schema.prisma}).
+El manejo al acceso de datos fue asignado a Prisma ORM \cite{prisma2024}, el cual permite centralizar la definición de todas las tablas y relaciones en un solo archivo declarativo (schema.prisma), y genera automáticamente un cliente tipado en TypeScript. Estas facilidades reducen los posibles errores en consultas complejas y permite interceptar operaciones de escritura a la base de datos desde un punto central mediante extensiones del cliente, que permite registrarlas sin necesidad de modificar la petición o el método original.
 
-Análisis del compromiso asumido entre la rigidez estructural del esquema relacional y la seguridad operacional que brindan las migraciones versionadas frente a cambios accidentales en producción.
+El uso de esta estrategia de persistencia conlleva un compromiso asumido de flexibilidad reducida ante cambios en la estructura de datos, ya que en este evento se requiere modificar el archivo declarativo con el esquema de la base de datos y se debe generar una migración formal, añadiendo rigidez en comparación a modelos sin esquema. A pesar de esto, la rigidez de la estrategia aporta seguridad operacional al sistema, ya que permite aplicar los cambios en producción de manera ordenada y reproducible en entornos similares.
 
 \subsubsection{Arquitectura Frontend: React, TypeScript y Material UI}
 
-Justificación de la construcción de una aplicación web de página única (SPA) mediante React y TypeScript para ofrecer una interfaz reactiva, modular y desacoplada del servidor.
+La interfaz del usuario del sistema se construyó como una aplicación web de página única (SPA) utilizando la biblioteca React y el lenguaje de programación TypeScript. Esta arquitectura separa completamente la presentación al usuario del servidor de procesamiento y almacenado de datos, permitiendo así gestionar estados complejos en el navegador sin necesidad de estar conectado síncronamente al servidor, se pueden consumir los recursos de la API REST de forma asíncrona.
 
-Explicación de la adopción de Material UI (MUI) como biblioteca de componentes base para estandarizar patrones de interacción complejos, tales como árboles jerárquicos, paneles laterales de auditoría y tablas filtrables.
+Para el aspecto visual de la página web y los componentes interactivos se usó Material UI (MUI), lo que permitió estandarizar tablas filtrables, formularios, paneles de detalle y estructuras de árboles lógicas sin invertir tiempo excesivo en estilos personalizados. Adicionalmente, la estructura base de la navegación y la disposición del panel principal (layout) se implementó adaptando la plantilla de código abierto Paperbase, provista oficialmente en el repositorio de ejemplos de Material UI. Sobre esta estructura base con barra de navegación lateral, cabecera y el área de contenido principal, se personalizaron las reglas globales del tema, eliminando redondeo de bordes, maximizando el ancho útil de la pantalla y otros cambios para implementar una estética profesional simple. En este nuevo estilo se desarrollaron las vistas operativas de documentación, controles, gestión de incidentes, manejo de usuarios y auditoría de registros.
 
-Descripción de cómo el tipado estático compartido y la encapsulación de lógica de autorización en \textit{hooks} personalizados mantienen la coherencia entre la interfaz de usuario y las reglas del backend.
+Al compartir las definiciones de tipos con el backend y englobar los permisos del usuario en funciones personalizadas, la interfaz desarrollada adapta dinámicamente los botones y rutas visibles según los permisos asignados al usuario autenticado en la sesión.
 
 \subsubsection{Gestión de Versiones y Repositorios de Datos Abiertos}
 
-Explicación de la estrategia integral de versionamiento, articulando el control de versiones del código fuente en Git con la evolución controlada del esquema de base de datos.
+La estrategia integral de versionamiento involucra el uso del historial del código fuente en Git y la evolución controlada del esquema de base de datos mediante migraciones encadenadas para asegurar que cualquier cambio estructural introducido en la plataforma sea registrado y ordenado por versiones.
 
-Fundamentación del uso de repositorios externos de datos abiertos en GitHub como fuente de verdad (\textit{Single Source of Truth}) para los catálogos oficiales de leyes y matrices de control.
+Para distribuir catálogos oficiales de leyes y matrices de control, se utilizó un repositorio público de datos abiertos en GitHub como fuente única de verdad. En este repositorio se almacenan archivos de formato JSON que reflejan la normativa vigente y sus actualizaciones. Estos archivos están estructurados de una forma específica para que sean leídos y gestionados en el sistema propuesto cuando se requiera actualizar la normativa.
 
-Análisis de las ventajas técnicas de consumir archivos JSON estructurados directamente desde un repositorio versionado (trazabilidad de \textit{commits}, historial de cambios y bajo costo de infraestructura) frente a mantener servicios de distribución propietarios.
+Obtener las definiciones directamente desde un repositorio versionado en GitHub simplifica la infraestructura necesaria, ya que así se evitan costos de mantenimiento de un servidor central propio que distribuya las normas, aprovechando también el historial de versiones y commits de la propia plataforma para auditar quién y qué cambió en cada versión antes de importarla.
 
 \subsection{Diseño del Sistema Expandible y Mecanismos de Operación}
 
-Introducción a los patrones arquitectónicos y de diseño de datos incorporados para que la plataforma soporte nuevos módulos, reglas de evaluación y perfiles de usuario sin reescribir su núcleo.
+Para que la plataforma soporte nuevos módulos, reglas de evaluación y perfiles de usuario sin reescribir su núcleo y sin comprometer su estabilidad, se desarrollaron cinco mecanismos centrales que estructuran la lógica de negocio y la seguridad operacional.
 
 \subsubsection{Modelado Recursivo de Árboles de Evaluación}
 
-Explicación del diseño de la entidad autorreferenciada de hitos, permitiendo representar tanto tareas principales como múltiples niveles de subtareas dentro de una misma estructura relacional.
+Los controles de seguridad se modelaron usando entradas autorreferenciadas en la tabla de bases de datos, donde cada registro puede apuntar a otro registro de esta misma tabla, para representar instancias de jerarquía entre tareas y subtareas. Esta estructura permite representar tareas principales y varios niveles de subtareas por debajo dentro de la misma tabla sin fijar un límite rígido de profundidad de tareas.
 
-Detalle del algoritmo de evaluación lógica recursiva, el cual propaga automáticamente el estado de cumplimiento desde las hojas hacia la raíz aplicando operadores booleanos configurables (\texttt{AND} y \texttt{OR}) entre nodos hermanos.
+Para determinar que un control ha avanzado automáticamente, se implementó un algoritmo de evaluación recursiva que recorre el árbol de tareas desde los nodos hoja hacia la raíz. En cada nivel del árbol, el estado del nodo padre se calcula combinando el estado de sus hijos mediante operadores lógicos configurables (AND para cumplir ambas subtareas, OR para cuando basta con cumplir solo una de ellas).
 
-Descripción del mecanismo de doble validación integrado en cada nodo del árbol, separando el estado de ejecución técnica de una tarea respecto de su verificación formal por un segundo actor.
+Además, cada nodo del árbol de tareas incorpora la necesidad de marcar como completado y luego verificar el cumplimiento de la tarea. Cuando un miembro del equipo técnico completa una tarea, el sistema notifica a quién se le asignó la tarea de revisión para que evalúe la evidencia adjuntada con la completación de esta, y posteriormente apruebe o rechace la acción, evitando así que el mismo usuario ejecute y apruebe su mismo trabajo.
 
 \subsubsection{Motor de Sincronización Desacoplada con Repositorios Oficiales}
 
-Descripción del flujo de consulta remota que obtiene el identificador de la última confirmación (\textit{commit SHA}) y descarga los catálogos normativos y matrices de control oficiales.
+Para actualizar los marcos normativos de la ley se consulta al sistema de sincronización que funciona bajo demanda, el cual consulta la referencia del último commit que se hizo en el repositorio remoto mantenido como fuente única de verdad para ver las diferencias entre versión local y actualizada, y así poder descargar los catálogos oficiales en un formato JSON reconocible por el sistema.
 
-Explicación del algoritmo de comparación de diferencias (\textit{diffing}) ejecutado en el cliente y confirmado en el servidor, clasificando cada elemento remoto como nuevo, modificado, eliminado o sin cambios respecto al estado local.
+Antes de aplicar cualquier cambio, el sistema compara las diferencias entre la versión remota y la almacenada localmente, clasificando cada elemento como nuevo, modificado, eliminado o sin cambios. Con esta vista previa de los cambios a aplicar, el encargado de actualizar puede revisar y determinar exactamente qué artículos o controles cambiarán en la versión local.
 
-Detalle de cómo la información sincronizada persiste localmente en MySQL, permitiendo que el sistema continúe operando íntegramente sin conexión a internet y exigiendo una nota de justificación auditada ante cada actualización aplicada.
+Una vez realizada la sincronización, los datos nuevos persisten localmente en MySQL, y se solicita ingresar una nota de justificación que queda registrada junto con el cambio aprobado. De este modo, el sistema puede mantenerse desconectado de internet por tiempos prolongados y acceder a las normas vigentes cuando sea necesario.
 
-\subsubsection{Arquitectura de Permisos Granulares (\textit{Policies})}
+\subsubsection{Arquitectura de Permisos Atómicos (\textit{Policies})}
 
-Explicación del modelo de autorización basado en capacidades atómicas persistentes en base de datos, desacoplando los privilegios específicos de la etiqueta nominal de cada rol.
+El control de acceso se diseñó separando los privilegios técnicos de las etiquetas de los roles. Para esto, se definió un catálogo de capacidades atómicas (reducidas a su mínima expresión) persistentes en la base de datos, que representan acciones específicas sobre cada recurso del sistema, los que pueden ser agrupados dinámicamente en políticas posteriormente asignables a usuarios.
 
-Detalle de la aplicación sincronizada de seguridad en dos capas: interceptación de peticiones HTTP en tiempo real mediante \textit{Guards} en NestJS y renderizado condicional de controles visuales mediante \textit{hooks} en React.
+La aplicación y verificación de las politicas de acceso ocurren en dos secciones diferentes, en el servidor con un guardia que intercepta las peticiones HTTP, valida el token JWT y consulta si el usuario todavía tiene las capacidades requeridas para hacer esa petición HTTP específica en la base de datos, y en la interfaz del usuario, un hook se encarga de autorizar o deshabilitar los elementos cuya lectura no están autorizados para el usuario.
 
-Análisis de cómo esta arquitectura permite crear nuevos roles organizacionales o ajustar permisos de acceso de manera dinámica en tiempo de ejecución sin modificar ni redesplegar el código fuente.
+Debido a la disposición de esta estructura, los administradores del sistema pueden crear nuevos perfiles dentro de la organización y modificar los permisos de un rol existente desde la interfaz de usuario, permitiendo así la configuración de privilegios sin intervenir en el código fuente de la plataforma. También pueden revocar permisos de manera inmediata, quitando los permisos asignados y restringiendo acceso con los guardias, actualizando el token JWT posteriormente.
 
-\subsubsection{Mecanismo Transparente de Auditoría Asegurada}
+\subsubsection{Mecanismo Transparente de Registros Verificables}
 
-Explicación del diseño de interceptación automática implementado mediante extensiones del cliente Prisma (\texttt{\$extends}), capturando toda operación de creación sobre la bitácora sin requerir invocaciones explícitas en los servicios de dominio.
+Para asegurar que las acciones relevantes queden registradas sin depender de que cada módulo invoque manualmente funciones de escritura en el registro, se implementó una extensión sobre el cliente de Prisma, que se encarga de interceptar las operaciones de inserción y guardarlas en la tabla de registros sin necesidad de invocar métodos específicos.
 
-Detalle de la construcción del \textit{payload} canónico de cada entrada, concatenando el hash del registro previo, la marca de tiempo normalizada, el identificador del actor, la entidad afectada y el detalle de la acción antes de aplicar la función resumen SHA-256.
+Al crearse cada entrada, el interceptor recupera el hash del último registro almacenado, construye otro hash a partir del hash anterior, la marca de tiempo normalizada, el ID del usuario, el módulo afectado, la acción realizada en el registro, y aplica la función resumen SHA-256 sobre el conjunto. El primer registro del sistema parte desde un valor inicial conocido como el bloque génesis, un hash arbitrario para partir la cadena.
 
-Descripción del mecanismo de verificación interna y externa, exponiendo un punto de consulta abierto y una exportación estructurada en formato CSV que permiten a terceros recalcular y validar la cadena completa hasta el último hash vigente.
+Para permitir que se hagan auditorías independientes, la plataforma expone en la interfaz el último hash vigente de las entradas de la tabla de registros, y provee tanto un verificador interno como una exportación en formato CSV de todos los registros de la tabla, permitiendo que un auditor externo calcule el hash de la cadena completa y compruebe si se ha alterado algún registro.
 
 \subsubsection{Trazabilidad Forense y Preservación Histórica de Datos}
 
-Explicación de las políticas operacionales de retención de información aplicadas sobre el modelo de datos, sustituyendo la eliminación física de registros críticos por mecanismos de desactivación lógica (\texttt{isActive}).
+Para evitar la pérdida de antecedentes ante eliminaciones o ediciones operacionales, se aplicó el patrón de borrado lógico sobre entidades críticas como son los usuarios, los documentos normativos y los controles, ocultándolos de las vistas activas sin eliminar las entradas en la base de datos.
 
-Detalle de la configuración diferenciada de integridad referencial: uso de \texttt{SetNull} en las relaciones con usuarios para conservar la evidencia histórica aunque se elimine una cuenta, frente al uso de \texttt{Cascade} en subestructuras dependientes durante ediciones controladas.
+En el diseño de claves foráneas se aplicaron diferentes reglas según las características de la relación: se usó el método SetNull, que deja en null los campos con llaves foráneas, en los vínculos con cuentas de usuario para conservar el historial de tareas e incidentes aun cuando un funcionario haya sido desvinculado, mientras que se usó el método Cascade, que borra o actualiza las entradas relacionadas automáticamente, para subestructuras internas durante ediciones de árboles de control.
 
-Descripción del cálculo automático de diferencias (\textit{diffing}) entre el estado anterior y posterior de los árboles de hitos y planes de mitigación, generando entradas de bitácora granulares que describen exactamente qué elementos fueron añadidos, completados, verificados o eliminados.
+De esta misma forma, para editar las estructuras jerárquicas de los hitos o los planes de mitigación de incidentes, el sistema compara el estado previo de la entrada con el nuevo estado guardado para generar las entradas del registro de acciones detalladas, que especifiquen qué elementos fueron añadidos, completados, verificados o descartados (que ya no sean visibles).
 
 \subsection{Consideraciones Técnicas de la Expandibilidad}
 
-Introducción a los problemas de ingeniería particulares que emergen al diseñar un sistema modular con sincronización externa, evolución continua de esquemas y garantías de integridad criptográfica.
+Mientras se diseñaban los mecanismos anteriores, hubo problemas técnicos nuevos, específicamente relacionados con la sincronización de datos externos, la evaluación del esquema relacional, y la consistencia criptográfica de las entradas en bases de datos SQL, los cuales requirieron soluciones precisas.
 
 \subsubsection{Idempotencia e Integridad en la Sincronización de Fuentes Externas}
 
-Análisis del riesgo de duplicidad de registros o sobrescritura destructiva al reimportar catálogos normativos desde repositorios remotos.
+Al permitir que se ejecuten múltiples sincronizaciones sucesivas desde un repositorio remoto, era posible duplicar registros previamente importados o sobrescribir modificaciones internas realizadas por la organización sobre sus propios controles.
 
-Explicación de la resolución adoptada mediante la separación explícita entre el dominio de fuentes oficiales sincronizadas y el dominio de normativas internas de la organización, empleando códigos únicos de negocio para garantizar operaciones idempotentes.
+Para resolver este problema, se separó en el modelo de datos el dominio de fuentes normativas oficiales que están sincronizadas, respecto del dominio de normativas y controles definidos de forma interna, utilizando códigos de negocio únicos que garanticen que las operaciones idempotentes al reimportar catálogos no afecten a los registros locales asociados.
 
 \subsubsection{Evolución de Esquemas y Continuidad de Datos en Producción}
 
-Análisis del riesgo de pérdida o corrupción de datos operacionales y archivos adjuntos al aplicar actualizaciones estructurales sobre una instancia en funcionamiento.
+Al incorporar nuevos campos o tablas en una instancia ya desplegada se corría el riesgo de generar inconsistencias entre la estructura de la base de datos, los registros de las acciones previas, y los documentos almacenados en el disco del servidor.
 
-Explicación de la estrategia basada en migraciones declarativas encadenadas de Prisma combinada con la generación automatizada de respaldos preventivos previos a cada actualización de versión.
+Este riesgo se mitigó combinando el historial de migraciones de Prisma, junto con la creación obligatoria de respaldos preventivos antes de aplicar cualquier cambio de versión, asegurando así que la estructura y los datos vayan cambiando al mismo tiempo, y en otro caso permitiendo volver a un respaldo seguro para intentar nuevamente.
 
 \subsubsection{Determinismo en el Cálculo de Hashes sobre Bases de Datos Relacionales}
 
-Análisis del problema técnico derivado de las diferencias de precisión temporal y representación de valores nulos entre el entorno de ejecución Node.js y el motor MySQL, lo cual puede alterar el resultado de una función hash al recalcular registros almacenados.
+Al intentar verificar el hash aplicado sobre los registros de acciones, se detectó que diferencias en precisión de milisegundos en los campos de fecha y serialización de valores nulos entre Node.js y la base de datos en MySQL podían producir cadenas de hash distintas al recalcular un registro almacenado, generando falsos positivos de manipulación en la tabla.
 
-Explicación de la solución implementada mediante el truncamiento determinista de milisegundos en marcas de tiempo ISO-8601 y la serialización canónica estricta de cada campo del registro antes de su almacenamiento.
+Para garantizar un cálculo determinista, previo al cálculo del hash se normalizaron los datos de fecha, truncando los milisegundos de las marcas de tiempo y serializando los campos nulos o indefinidos antes de persistir en el registro.
 
 \subsection{Arquitectura General del Sistema}
 
-Síntesis estructural que integra todas las decisiones de diseño, patrones y mecanismos técnicos expuestos a lo largo del capítulo en una visión arquitectónica unificada.
+Agrupando todas las decisiones tecnológicas, los patrones de diseño, y las resoluciones técnicas aplicadas en las secciones anteriores, a continuación se resume la estructura arquitectónica completa de la plataforma diseñada, tanto su vista lógica de capas como su modelo de datos relacional.
 
 \subsubsection{Vista Lógica y de Capas}
 
-Presentación y descripción del diagrama de arquitectura en capas del sistema, detallando la interacción entre la capa de presentación (React SPA), la capa de seguridad y enrutamiento (JWT y \textit{Guards}), la lógica de dominio modular (NestJS), la capa de interceptación y persistencia (Prisma ORM y MySQL) y el almacenamiento físico de evidencias.
+La arquitectura del sistema se organiza en cinco capas separadas entre sí, las cuales corresponden a la capa de presentación, de control de acceso, de lógica de negocio, de interceptación de persistencia y la de almacenamiento físico, tal como se ilustra en la siguiente Figura:
 
-Explicación del flujo de extremo a extremo de una petición autenticada, ilustrando cómo se aplican secuencialmente la autorización por políticas, la lógica transaccional y el encadenamiento automático en la bitácora.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{Arquitectura_Capas.pdf}
+\caption{Arquitectura lógica en capas de la plataforma y flujo de procesamiento de peticiones}
+\label{fig:arquitectura_capas}
+\end{figure}
+
+Como petición de ejemplo, cuando un usuario realiza una operación desde la interfaz en React, la petición viaja autenticada mediante un token JWT hacia los controladores de NestJS. Allí, los guardias de seguridad validan en tiempo real las políticas vigentes del usuario; si la acción es autorizada, el servicio de dominio ejecuta la transacción a través de Prisma ORM, activando el interceptor de registros que encadena el evento en MySQL y, cuando corresponde, almacena los documentos adjuntos en el sistema de archivos local.                       
 
 \subsubsection{Modelo de Datos Relacional Expandible (ERD)}
 
-Presentación y análisis del diagrama Entidad-Relación completo de la plataforma, agrupando las tablas según su dominio funcional (identidad y acceso, normativa y documentación, controles y autoevaluaciones, gestión de incidentes y transversalidad).
+El modelo de datos relacional diseñado en Prisma ORM se separa en cinco dominios funcionales que están conectados entre sí: el de Identidad y control de acceso, el de normativa y gestión documental, el de evaluación de controles e hitos, el de gestión de incidentes y el de entidades transversales, por como se puede ver en la Figura:
 
-Explicación de cómo las entidades transversales (archivos adjuntos, comentarios, notificaciones y bitácora encadenada) se acoplan mediante claves foráneas opcionales, permitiendo incorporar nuevos módulos de cumplimiento en el futuro reutilizando la misma infraestructura de evidencia y auditoría.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{Esquema_Relacional.pdf}
+\caption{Modelo de datos relacional expandible agrupado por dominios funcionales}
+\label{fig:erd_sistema}
+\end{figure}
+
+Este modelo es capaz de expandirse gracias al diseño de las entidades transversales, como son los archivos adjuntos, comentarios, notificaciones y registros, los cuales se vinculan mediante claves foráneas con los módulos principales. Esta estructura permite incorporar futuros módulos de gestión (como un inventario de activos o evaluación de riesgos) reutilizando la infraestructura ya definida de evidencia documental y trazabilidad.

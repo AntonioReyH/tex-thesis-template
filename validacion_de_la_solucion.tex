@@ -2,68 +2,129 @@
 
 \subsection{Implementación de los Flujos Críticos y Resultados de Validación}
 
-Descripción general de la materialización funcional de la arquitectura propuesta en los módulos operativos de la plataforma y de la metodología de validación aplicada sobre cada flujo de trabajo.
+Para comprobar que la arquitectura diseñada en el capítulo anterior resuelve las problemáticas mencionadas anteriormente, se implementaron y probaron los cinco flujos operacionales principales de la plataforma en un entorno local controlado. En cada flujo puesto a prueba se verificó el comportamiento funcional esperado en la interfaz web, la consistencia de los datos en MySQL y la generación de registros de acciones.
 
-Explicación de cómo cada subsección presenta secuencialmente la implementación técnica del flujo operacional junto con los escenarios de prueba ejecutados y los resultados verificados.
+En las siguientes subsecciones se describirá en secuencia la implementación de cada flujo junto con los escenarios de prueba usados, y los resultados observados.
 
 \subsubsection{Gestión Documental, Sincronización Oficial y Visor Integrado}
 
-Descripción de la implementación del flujo de sincronización con repositorios oficiales, detallando la obtención remota de catálogos, la visualización de diferencias y la persistencia local acompañada de notas de justificación.
+La gestión de documentos normativos se implementó separando los catálogos de la ley sincronizados desde el repositorio remoto de GitHub respecto de los documentos internos cargados por la organización en diferentes tablas, pero dentro de la misma página. Al iniciar una sincronización bajo demanda, el servidor procesa el identificador del último commit remoto, descarga los archivos JSON correspondientes y los compara contra los registros locales almacenados en MySQL para mostrar en un popup las diferencias entre entradas: qué elementos son nuevos, y cuales fueron modificados o eliminados antes de confirmar la importación de los nuevos catálogos, con una nota adjunta justificando la importación.
 
-Explicación del mecanismo de gestión documental interna, abarcando la carga de archivos PDF mediante almacenamiento físico controlado en el servidor, el versionamiento incremental de documentos y la previsualización directa en la interfaz sin requerir descarga local.
+Para los documentos internos y las evidencias de cumplimiento, se implementó un módulo de carga de archivos que almacena los documentos en un directorio controlado dentro del servidor, que registra los metadatos y el número de versión de cada entrada en la base de datos. Para evitar que los archivos obligatoriamente se descarguen para visualizarse, se implementó un visor en la interfaz web que muestra directamente el documento vigente y permite consultar versiones anteriores del mismo archivo.
 
-Presentación de las pruebas ejecutadas sobre este flujo, verificando la correcta detección de cambios ante actualizaciones del repositorio remoto, la preservación del historial de versiones previas y la operatividad completa del módulo en ausencia de conexión externa.
+Para validar este flujo se hicieron tres pruebas: Primero se subió una modificación a un archivo dentro del repositorio remoto y se comprobó que el comparador detectó exactamente el cambio sin que se modifiquen las normas internas almacenadas localmente. Segundo, se adjuntaron múltiples versiones del mismo documento PDF verificando que cada versión se iba almacenando en el historial. Tercero, se desconectó el entorno de la red externa, permitiendo comprobar que tanto el visor documental como los catálagos almacenados localmente seguían estando disponibles sin tener interrupciones.
 
 \subsubsection{Evaluación Jerárquica de Controles y Flujo Colaborativo de Verificación}
 
-Descripción de la implementación del constructor y evaluador de árboles de hitos, detallando el cálculo automático del estado global de cada control a partir de los operadores lógicos (\texttt{AND} y \texttt{OR}) configurados entre nodos.
+El módulo de evaluación de controles fue creado como un editor de árboles jerárquicos donde cada nodo representa un hito o subtarea con un operador lógico asociado entre tareas. Cada vez que una subtarea cambia su estado, el sistema ejecuta un recorrido recursivo para comprobar el porcentaje de avance de las tareas, y su estado global según las reglas lógicas definidas entre los nodos de un mismo nivel.
 
-Explicación del flujo de trabajo colaborativo entre ejecutores técnicos y verificadores de cumplimiento, incluyendo la emisión automática de notificaciones cruzadas, el registro de comentarios contextualizados y la vinculación bidireccional con fuentes normativas.
+Se implementó un flujo de doble validación acompañado de notificaciones internas para soportar la coordinación entre equipos en cada nodo. Cuando un usuario marca una tarea como ejecutada y adjunta la evidencia de completado, el sistema emite una notificación a quién está encargado de verificar que la tarea haya sido completada satisfactoriamente para que revise el hito y la evidencia adjunta a este.                                                                                                                                                                                                              
 
-Presentación de los resultados de validación funcional sobre árboles multinivel, comprobando la propagación determinista de estados ante cambios en subtareas, la exigencia de doble validación antes de marcar un control como verificado y el registro detallado de diferencias en la bitácora.
+Durante las pruebas de validación, se construyeron árboles de tres niveles combinando ramas relacionadas con operadores AND y OR, comprobando que al completar solo una tarea entre las ramas relacionadas con OR marca como completado al nodo padre, mientras que con ramas relacionadas con AND, el nodo padre no se marcaba como completado hasta que todas las tareas se completaran. De esta forma, se verificó que el sistema impide dar por verificado un control mientras que aún existan hitos ejecutados sin una revisión previamente aprobada, registrando también los detalles de cada cambio cometido en la tabla de registros de acciones.
 
 \subsubsection{Gestión de Incidentes y Generación de Reportes ANCI}
 
-Descripción de la implementación del ciclo de vida de incidentes de ciberseguridad, detallando la transición automática de estados en función del avance de los pasos de mitigación y el registro cronológico de evidencias.
+El flujo definido para la gestión de incidentes se implementó vinculando cada caso registrado con una lista ordenada de pasos de mitigación, Indicadores de Compromiso observados y evidencias cronológicas. El sistema va actualizando automáticamente el estado del incidente a medida que el equipo técnico completa las tareas del plan de mitigación. Adicionalmente, estos sistemas mantienen el tiempo transcurrido desde la detección del ataque, para facilitar la gestión de los reportes y sus tiempos límites.
 
-Explicación del motor de generación de reportes regulatorios, el cual consolida la información del incidente, los indicadores de compromiso y las acciones ejecutadas en documentos estructurados en formato Markdown compatibles con los requerimientos de notificación de la ANCI.
+Para agilizar la entrega de evidencias a la autoridad, se desarrolla un generador de reportes que recopila los datos estructurados del incidente, una línea de tiempo de mitigacióny los campos necesario para generar un documento exportable a formato markdown, que facilita la entrega de reporte a las autoridades competentes.
 
-Presentación de las pruebas realizadas sobre escenarios simulados de incidentes significativos, verificando la consistencia entre el progreso del plan de mitigación y el estado del incidente, así como la integridad estructural y legibilidad de los informes exportados.
+Este módulo se validó realizando ciclos completos de incidentes significativos desde su detección inicial hasta su resolución. En la prueba específica se mostró que la transición de estados reflejaba constantemente el avance de las tareas de mitigación, y que el archivo markdown exportado icluía las marcas de tiempo, losresponsables y las acciones ejecutadas para cada incidente.
 
 \subsubsection{Control de Acceso Dinámico por Políticas y Pruebas de Autorización}
 
-Descripción de la implementación del flujo de autenticación mediante tokens JWT y de la evaluación dinámica de capacidades atómicas (\textit{Policies}) en cada punto de entrada de la API y en los componentes de la interfaz.
+La seguridad de acceso se implementó en un trabajo conjunto con la emisión de tokens JWT, y la constante autorización con un guardia en NestJS para mantener las políticas de permisos vigentes. Al mismo tiempo, los componentes de React en el frotnend evalúan las mismas capacidades del usuario para determinar que interfaces ocultar o mostrarle al usuario.
 
-Presentación de la matriz de pruebas de autorización ejecutadas utilizando los perfiles base del sistema (\texttt{Super\_Admin}, \texttt{Encargado\_CSIRT}, \texttt{Oficial\_Cumplimiento} y \texttt{Auditor\_Externo}).
+Para verificar la efectividad del mecanismo se realizaron un número de pruebas involucrando a los cuatro perfiles configurados previamente en el sistema: Super Admin, Encargado CSIRT, Oficial Cumplimiento y Auditor Externo, y sobre cada perfil se ejecutaron intentos de lectura, creación, aprobación y exportación tanto desde la interfaz gráfica como mediante peticiones HTTP directas hacia la API REST con herramientas encargadas de ejecutar pruebas de servicio.
 
-Detalle de los resultados obtenidos al intentar ejecutar operaciones restringidas tanto desde la interfaz gráfica como mediante peticiones directas a la API REST, confirmando el ocultamiento preventivo de acciones en el cliente y el bloqueo efectivo mediante respuestas HTTP \texttt{403 Forbidden} en el servidor.
+Los resultados se resumen en la siguiente tabla, confirmando que cuando un usuario intenta usar un permiso fuera de su política asignada o cuando se le revocan permisos, el servidor rechaza la solicitud inmediatamente con el código de estado HTTP 403 (Forbidden), sin depender ncesariamente de la expiración del token JWT.
 
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{3.4cm} p{5.2cm} p{2.8cm} p{2.8cm} p{2.2cm}}
+\hline
+\textbf{Perfil Evaluado} & \textbf{Acción Intentada} & \textbf{Respuesta en Interfaz} & \textbf{Respuesta de la API REST} & \textbf{Resultado} \\
+\hline
+\textbf{Encargado\_CSIRT} & Registrar incidente y actualizar pasos de mitigación & Habilitado & \texttt{200 OK} / \texttt{201 Created} & Permitido \\
+\hline
+\textbf{Encargado\_CSIRT} & Aprobar verificación final de un control de cumplimiento & Acción oculta & \texttt{403 Forbidden} & Bloqueado \\
+\hline
+\textbf{Oficial\_Cumplimiento} & Sincronizar normativa oficial y verificar hitos completados & Habilitado & \texttt{200 OK} & Permitido \\
+\hline
+\textbf{Oficial\_Cumplimiento} & Crear o modificar políticas de acceso de usuarios & Acción oculta & \texttt{403 Forbidden} & Bloqueado \\
+\hline
+\textbf{Auditor\_Externo} & Consultar controles, evidencias y exportar bitácora CSV & Habilitado (solo lectura) & \texttt{200 OK} & Permitido \\
+\hline
+\textbf{Auditor\_Externo} & Crear, editar o eliminar incidentes, normas o controles & Acciones ocultas & \texttt{403 Forbidden} & Bloqueado \\
+\hline
+\textbf{Super\_Admin} & Administrar perfiles, políticas y configuración general & Habilitado & \texttt{200 OK} & Permitido \\
+\hline
+\end{tabular}%
+}
+\caption{Resultados de las pruebas de autorización por perfil y punto de entrada}
+\label{tab:pruebas_autorizacion}
+\end{table}
 \subsubsection{Bitácora Encadenada y Pruebas de Integridad de Registros}
 
-Descripción de la implementación del mecanismo de encadenamiento criptográfico SHA-256 sobre la tabla de auditoría, el panel de visualización del último hash vigente (\textit{Head Hash}), el punto de consulta de verificación y la exportación forense en formato CSV.
+El registro de acciones encadenado se implementó usando una extensión deel cliente prisma que intercepta cada inserción, recupera el hash del registro precedente, normaliza la marca de tiempo y calcula el hash sobre el contenido serializado. En la vista de auditoría se presenta el último hash vigente, un botón para ejecutar una verificación interna y la opción de descarga del registro en formato CSV.
 
-Presentación del escenario de prueba de integridad ejecutado mediante la modificación directa de un registro histórico en la base de datos MySQL, simulando una alteración no autorizada realizada con privilegios de administrador de base de datos.
+Para poner a prueba la capacidad de detectar manipulaciones privilegiadas, se ejecutó un escenario de alteración directa sobre la base de datos: Se generó una secuencia de veinte operaciones normales en la plataforma, se accedió directamente a la base de datos y se modificó manualmente el texto descriptivo de un registro (número 11) entre esas entradas, simulando así un intento ded encubrir una acción sin pasar por los métodos definidos en el sistema.
 
-Detalle de los resultados verificados tanto en el verificador integrado como mediante comprobación externa sobre el archivo CSV exportado, demostrando la detección inmediata de la ruptura de la cadena y la identificación exacta del registro alterado.
+Al ejecutar el verificador interno y recalcular los hashes de forma externa sobre el archivo CSV exportado, ambos procedimientos detectaron que a partir de la entrada número once, la cadena de hashes colapsaba, identificando que el hash almacenado en esta entrada no coincidía con el calculado y esto propagó la inconsistencia hasta el registro veinte. Con esto se pudo comprobar que, si bien un actor con acceso directo a la base de datos relacional puede modificarla, se pueden detectar modificaciones silenciosas sobre el registro de acciones.
 
 \subsection{Automatización de Despliegue, Respaldos y Ciclo de Vida}
 
-Introducción a la gestión operacional de la plataforma en entornos de ejecución, describiendo la automatización de tareas administrativas mediante herramientas de línea de comandos.
+Para reducir errores operacionales en el despliegue y actualización del sistema en servidores locales, se implementó un conjunto de rutinas automatizadas en línea de comandos que gestionen la instalación, la actualización y la recuperación de estado del servidor.
 
 \subsubsection{Configuración Inicial e Instalación Limpia}
 
-Descripción del procedimiento automatizado de despliegue inicial, detallando la verificación de dependencias del entorno, la generación controlada de variables de configuración y secretos criptográficos, la aplicación de migraciones de esquema y la carga inicial de políticas y perfiles base.
+El flujo de instalación automatiza la verificación de requisitos previos de entorno, asiste en la generación de variables de configuración y secretos criptográficos para la firma de tokens, se encarga de crear la base de datos en MySQL mediante la ejecución ordenada de las migraciones de Prisma y la carga inicial (seeding) del catálogo de capacidades atómicas predeterminadas en el sistema, los perfiles base y el registro inicial encadenado al bloque génesis.
 
-Presentación de los resultados obtenidos al ejecutar una instalación limpia desde cero, verificando la disponibilidad inmediata de los servicios backend y frontend y la correcta inicialización del bloque génesis de auditoría.
+Se ejecutaron pruebas de instalación del servicio desde cero en un entorno sin configuración previa, verificando que al finalizar el script ambos servicios (backend y frontend) quedaban operativos y accesibles, con la base de datos relacional completamente definida y el primer registro de acciones validado correctamente.
 
-\subsubsection{Actualizaciones Encadenadas, \textit{Snapshots} Atómicos y Pruebas de Reversión}
+\subsubsection{Actualizaciones Encadenadas, Instantáneas Atómicas y Pruebas de Reversión}
 
-Descripción del mecanismo de actualización de versiones en producción, explicando la generación automática de instantáneas atómicas (\textit{snapshots}) que empaquetan de manera sincronizada el volcado de la base de datos MySQL junto con el directorio de documentos físicos adjuntos.
+Para gestionar las actualizaciones de versión en instancias ya operativas, se implementó un mecanismo de instantáneas (snapshots) que almacena tanto el contenido de la base de datos relacional como los documentos adjuntos a esta. Este respaldo preventivo se genera automáticamente antes de aplicar nuevas migraciones del esquema de base de datos, para poder realizar rollbacks en caso de errores varios al actualizar.
 
-Presentación de las pruebas de actualización y reversión (\textit{rollback}) ejecutadas tras simular una falla crítica durante un cambio de versión, verificando la restauración íntegra tanto de los registros relacionales como de los archivos PDF vinculados.
+Para validar la capacidad de recuperación ante fallos del sistema, se simuló una actualización defectuosa introduciendo un error intencional en una migración de esquema tras haber hecho una instantánea. Ante el fallo detectado durando el despliegue de la actualización, se ejecutó el procedimiento de rollback hacia la instantánea creada previamente, comprobando así que tanto las tablas de MySQL como los documentos guardados previamente retornaron a un estado conocido anterior sin comprometer su integridad.
 
 \subsection{Evaluación de Cumplimiento de Requerimientos}
 
-Presentación de la matriz de trazabilidad que relaciona cada requerimiento funcional y no funcional definido en el Capítulo 3 con los flujos implementados y las pruebas documentadas en este capítulo.
+Para contrastar los resultados obtenidos en las pruebas anteriores frente a las especificaciones definidas en el capítulo 3, se elaboró la siguiente matriz para vincular requerimientos funcionales como no funcionales con su evidencia de validación:
 
-Síntesis del grado de cumplimiento alcanzado, evidenciando la cobertura completa de los requerimientos comprometidos dentro del alcance del proyecto.
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{p{1.2cm} p{3.8cm} p{4.8cm} p{4.6cm} p{2.0cm}}
+\hline
+\textbf{ID} & \textbf{Requerimiento} & \textbf{Mecanismo Implementado} & \textbf{Evidencia de Validación} & \textbf{Estado} \\
+\hline
+\textbf{F1} & Centralizar gestión normativa y sincronización & Motor de consulta GitHub, comparador de diferencias y persistencia local & Detección de cambios remotos y operación local sin red (Sección 4.1.1) & Cumplido \\
+\hline
+\textbf{F2} & Versionamiento documental y visor integrado & Almacenamiento físico controlado, control de versiones y visor integrado & Carga de múltiples versiones documentales y previsualización sin descarga (Sección 4.1.1) & Cumplido \\
+\hline
+\textbf{F3} & Evaluación de controles ordenada & Árbol autorreferenciado con operadores \texttt{AND}/\texttt{OR} y flujo de doble validación & Propagación recursiva en árboles de 3 niveles y bloqueo sin revisión (Sección 4.1.2) & Cumplido \\
+\hline
+\textbf{F4} & Gestión de incidentes y reportes estandarizados & Ciclo de vida vinculado a mitigación y exportador en formato Markdown ANCI & Transición automática de estados y generación de informe estructurado (Sección 4.1.3) & Cumplido \\
+\hline
+\textbf{F5} & Administración de usuarios con políticas dinámicas & Catálogo de capacidades atómicas asignables desde interfaz sin redespliegue & Creación y ajuste de perfiles en tiempo de ejecución (Sección 4.1.4) & Cumplido \\
+\hline
+\textbf{F6} & Registro de acciones auditable & Validación de registros con uso de Head Hash, verificador interno y exportación CSV & Recálculo independiente de cadena sobre exportación CSV (Sección 4.1.5) & Cumplido \\
+\hline
+\textbf{N1} & Integridad y verificabilidad de registros & Interceptor Prisma (\texttt{\$extends}) con encadenamiento SHA-256 y bloque génesis & Detección de alteración manual de registro intermedio en MySQL (Sección 4.1.5) & Cumplido \\
+\hline
+\textbf{N2} & Autorización estricta de permisos & Guardias en NestJS con validación en BDD por petición y hooks en React & Bloqueo HTTP \texttt{403 Forbidden} ante peticiones no autorizadas o revocadas (Sección 4.1.4) & Cumplido \\
+\hline
+\textbf{N3} & Expandibilidad modular & Arquitectura desacoplada NestJS/React, entidades transversales y migraciones & Aplicación de migraciones encadenadas sin afectar módulos independientes (Sección 4.2.2) & Cumplido \\
+\hline
+\textbf{N4} & Autonomía operacional de módulos & Persistencia local en MySQL y archivos locales tras sincronización bajo demanda & Operación completa de consulta, evaluación y reportes sin salida a internet (Sección 4.1.1) & Cumplido \\
+\hline
+\end{tabular}%
+}
+\caption{Matriz de trazabilidad y cumplimiento de requerimientos}
+\label{tab:cumplimiento_requerimientos}
+\end{table}
+
+Los resultados consolidados en la matriz muestran que la plataforma diseñada cumple la totalidad de los requerimientos funcionales y no funcionales establecidos dentro del alcance del proyecto, demostrando así la consistencia entre el diseño arquitectónico propuesto y su comportamiento operacional en las pruebas.

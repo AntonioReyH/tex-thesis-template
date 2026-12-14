@@ -1,6 +1,6 @@
 \secnumbersection{MARCO CONCEPTUAL Y ESTADO DEL ARTE}
 
-A continuación se presenta el marco conceptual y el estado del arte de tópicos relacionados al documento presente.
+Habiendo definido las exegencias de la ley, ahora se analizarán las plataformas existentes en el mercado para identificar su alcance, para luego establecer fundamentos de ingeniería de software necesarios para diseñar la solución.
 
 \subsection{Aplicaciones de GRC en Ciberseguridad}
 
@@ -14,11 +14,11 @@ Dentro de esta categoría se identifican herramientas tales como Vanta, Drata, O
 
 Debido a su enfoque, la arquitectura de operación de estas plataformas conecta con la nube mediante conectores continuos hacia servicios externos, por lo que se dificulta aislar la herramienta por periodos prolongados de tiempo. Adicionalmente, como los flujos internos de las herramientas están enfocados en normativas internacionales, estas carecen de flujos especializados para el cumplimiento de la ley marco de ciberseguridad, como es el flujo necesario para reportar incidentes de ciberseguridad.
 
-Por el alto costo de licencias necesario para contratar estas herramientas, la dificultad para operar constantemente desconectado de la nube y la falta de flujos especializados para procesos necesarios como los reportes de incidentes y sus plazos, se presenta una dificultad adicional para cumplir con los objetivos definidos.
+Debido al modelo de licenciamiento comercial basado en suscripciones, la dificultad para operar constantemente desconectado de la nube y la falta de flujos especializados para procesos necesarios como los reportes de incidentes y sus plazos, se presenta una dificultad adicional para cumplir con los objetivos definidos.
 
 \subsubsection{Soluciones de Código Abierto y Herramientas Especializadas}
 
-Herramientas de código abierto tales como Eramba, que está orientada a matrices de cumplimiento y riesgos, se encargan de gestionar los procesos que permiten acreditar el cumplimiento y la minimización de riesgos, mientras que herramientas como TheHive se centran en la respuesta a incidentes de ciberseguridad y el manejo de indicadores de compromiso para la recolección de evidencia.
+Herramientas de código abierto tales como Eramba \cite{eramba2024}, que está orientada a matrices de cumplimiento y riesgos, se encargan de gestionar los procesos que permiten acreditar el cumplimiento y la minimización de riesgos, mientras que herramientas como TheHive \cite{thehive2024} se centran en la respuesta a incidentes de ciberseguridad y el manejo de indicadores de compromiso para la recolección de evidencia.
 
 Estas herramientas permiten una instalación local, por lo que no necesitan mantener una conexión continua con nubes, y son adaptables sin la desventaja de tener que pagar por una licencia, pero al enfocarse en solo un tópico como es el manejo de GRC o la respuesta a incidentes de ciberseguridad, es necesario tener más de una herramienta en uso a la vez.
 
@@ -32,13 +32,11 @@ Con esta información se presenta la siguiente matriz comparativa entre las herr
 
 \begin{table}[H]
 \centering
-\caption{Capacidades técnicas y operacionales frente a los requerimientos de la Ley N° 21.663}
-\label{tab:comparacion_grc}
 \renewcommand{\arraystretch}{1.35}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{p{3.4cm} p{4.2cm} p{4.2cm} p{4.4cm}}
 \hline
-\textbf{Eje de Evaluación} & \textbf{Plataformas Comerciales} \newline \textit{(Vanta, Drata, OneTrust, ServiceNow GRC)} & \textbf{Herramientas de código abierto} \newline \textit{(Eramba, TheHive, DFIR-IRIS)} & \textbf{Requerimientos del Contexto Local} \newline \textit{(Ley N° 21.663 y D.S. N° 295)} \\
+\textbf{Eje de Evaluación} & \textbf{Plataformas Comerciales} \newline \textit{(Vanta, Drata, OneTrust, ServiceNow GRC)} & \textbf{Herramientas de código abierto} \newline \textit{(Eramba, TheHive, DFIR-IRIS)} & \textbf{Requerimientos del Contexto Local} \newline \textit{(Derivados de la Ley N° 21.663, D.S. N° 295 y diagnóstico operacional)} \\
 \hline
 \textbf{Adaptabilidad Normativa} & 
 Enfoque centrado en marcos internacionales (ISO 27001, SOC 2, NIST). Carecen de plantillas nativas para la Ley N° 21.663 y reportes escalonados de la ANCI. & 
@@ -58,20 +56,22 @@ Control de permisos atómicos capaz de variar, evaluados en tiempo real. Separac
 \textbf{Verificabilidad de Registros} & 
 Registros de acciones centralizados en el proveedor del servicio, sin mecanismos de seguridad locales que sean verificables de forma independiente en caso de intervención interna. & 
 Registros almacenados en tablas relacionales o índices convencionales sin medidas de prevención contra alteraciones con privilegios elevados. & 
-Registros permanentes e inmutables, verificables tanto interna como externamente. \\
+Registros permanentes e íntegros, verificables tanto interna como externamente. \\
 \hline
 \end{tabular}%
 }
+\caption{Capacidades Técnicas y Operacionales frente al Contexto Regulatorio Local}
+\label{tab:comparacion_grc}
 \end{table}
-A partir de esta tabla, se identifica que actualmente no se puede cumplir funcionalmente con todo lo que se definió en los objetivos para el cumplimiento de la ley 21.663 usando solo una herramienta. Las plataformas comerciales se enfocan en marcos globales bajo modelos cerrados, mientras que las herramientas de código abierto dividen la gestión preventiva del cumplimiento de la respuesta ante incidentes de ciberseguridad y su posterior reporte a las autoridades. Principalmente se identifican tres ausencias:
+A partir de esta tabla, se identifica que las herramientas cumplen parcialmente las funcionalidades requeridas en los objetivos declarados para el cumplimiento de la ley 21.663 usando solo una herramienta. Las plataformas comerciales se enfocan en marcos globales bajo modelos cerrados, mientras que las herramientas de código abierto dividen la gestión preventiva del cumplimiento de la respuesta ante incidentes de ciberseguridad y su posterior reporte a las autoridades. Principalmente se identifican tres ausencias:
 \begin{itemize} \item Falta una herramienta local que no requiera conexión continua y que pueda actualizarse  cuando sea necesario adoptar nuevas normas según el cambio del entorno. \item Falta una herramienta que pueda determinar roles y capacidades a nivel global de manera flexible sobre la marcha, y que mantenga el flujo colaborativo entre los perfiles determinados por la ley. \item Falta una herramienta capaz de comprobar la integridad de los registros de acciones ante incidentes y el cumplimiento de controles que se manejan, frente a modificaciones privilegiadas. \end{itemize}
 
 \subsection{Fundamentos de Ingeniería de Software y Arquitecturas Modulares}
 
-Para construir un sistema capaz de adaptarse a cambios sin afectar su estabilidad se requiere de:
-\begin{itemize} \item Modularidad: Principio de la arquitectura que consiste en descomponer un sistema complejo en unidades independientemente funcionales, cada una responsable de una sección específica de este. \item Alta Cohesión: Grado de pertenencia de los elementos internos de un modulo necesario para evitar mezclar lógicas externas dentro de un mismo componente. \item Bajo Acoplamiento: Medida de independencia necesaria para garantizar que las interacciones entre módulos ocurran únicamente a través de interfaces o contratos explícitos.  \end{itemize}
+Para construir un sistema capaz de adaptarse a cambios sin afectar su estabilidad se requiere de \cite{pressman2010}:
+\begin{itemize} \item Modularidad: Principio de la arquitectura que consiste en descomponer un sistema complejo en unidades independientemente funcionales, cada una responsable de una sección específica de este. \item Alta Cohesión: Grado de pertenencia de los elementos internos de un módulo necesario para evitar mezclar lógicas externas dentro de un mismo componente. \item Bajo Acoplamiento: Medida de independencia necesaria para garantizar que las interacciones entre módulos ocurran únicamente a través de interfaces o contratos explícitos.  \end{itemize}
 
-Al separar los sistemas por módulos, se facilitan las tareas necesarias para adaptarlos ante cambios de reglamentos o normas internas. Al tener modulos con alta cohesión y bajo acoplamiento, modificar, extender o reemplazar módulos sin afectar al resto se vuelve una tarea simple y directa.
+Al separar los sistemas por módulos, se facilitan las tareas necesarias para adaptarlos ante cambios de reglamentos o normas internas. Al tener módulos con alta cohesión y bajo acoplamiento, modificar, extender o reemplazar módulos sin afectar al resto resulta menos costoso y reduce el riesgo de introducir regresiones en comparación con arquitecturas monolíticas fuertemente acopladas.
 
 \subsubsection{Arquitectura Cliente-Servidor y Servicios RESTful}
 
@@ -85,7 +85,7 @@ Al intercambiar datos mediante archivos de tipo JSON con una estructura definida
 
 Cada cambio aplicado a un repositorio en Git es registrado mediante un commit e identificado por hashes, que permiten calcular las diferencias exactas, o diffs, entre versiones, permitiendo así detectar cambios externos al repositorio. En este repositorio se pueden mantener múltiples ramas de desarrollo y etiquetas aplicables a versiones específicas para ordenar el versionamiento del repositorio.
 
-Gracias a la inmutabilidad de los registros y la capacidad de versionamiento del repositorio de Git, este se puede usar como fuente única de verdad (SSOT), tanto para mantener código fuente de aplicaciones como para almacenar archivos JSON en un repositorio con información estandarizada respecto a las leyes, lo que permite ir modificándolos según cambie la ley y sus reglamentos.
+Gracias a la integridad de los registros y la capacidad de versionamiento del repositorio de Git, este se puede usar como fuente única de verdad (SSOT), tanto para mantener código fuente de aplicaciones como para almacenar archivos JSON en un repositorio con información estandarizada respecto a las leyes, lo que permite ir modificándolos según cambie la ley y sus reglamentos.
 
 Al consultar un repositorio versionado es posible ver su historial, en donde se muestran los cambios que han sufrido cada archivo de este en cada versión, lo que facilita la revisión de los cambios específica antes de aplicarlos en una instancia local.
 
@@ -99,11 +99,11 @@ Mecanismos de notificaciones automáticas orientadas a eventos en un sistema per
 
 \subsubsection{Automatización de Despliegue, Respaldos y Reversión}
 
-Al automatizar instalaciones y actualizaciones de sistemas los procesos de definición del entorno se estandarizan, por lo que se reduce la cantidad de errores manuales asociados a estos procesos, se aseguran entornos reproducibles en diferentes sistemas instalados por diferentes usuarios, y se gestionan las dependecias del código fuente uniformemente.
+Al automatizar instalaciones y actualizaciones de sistemas los procesos de definición del entorno se estandarizan, por lo que se reduce la cantidad de errores manuales asociados a estos procesos, se aseguran entornos reproducibles en diferentes sistemas instalados por diferentes usuarios, y se gestionan las dependencias del código fuente uniformemente.
 
-Una Instantánea (Snapshot) corresponde a un mecanismo para capturar de manera consistente el estado de una base de datos y los archivos físicos asociados a un sistema al cual se puede retroceder una vez tomada la instantánea. Este mecanismo resulta útil para preservar el estado anterior de un sistema y sus datos en el caso de que se necesite volver a este ya sea por un error que corrompa los archivos o un incidente que comprometa los datos de este, perdiendo así la menor cantidad de información.
+Una Instantánea (Snapshot) corresponde a un mecanismo para capturar de manera consistente el estado de una base de datos y los archivos físicos asociados a un sistema al cual se puede retroceder una vez tomada la instantánea. Este mecanismo resulta útil para preservar el estado anterior de un sistema y sus datos en el caso de que se necesite volver a este ya sea por un error que corrompa los archivos o un incidente que comprometa los datos de este.
 
-La Reversión (Rollback) en un sistema corresponde a la regresión de un sistema a una instantánea tomada anteriormente, ya sea por un fallo de actualización, corrupción de datos u otro motivo, que garantiza la continuidad operacional y la recuperación íntegra del sistema.
+La Reversión (Rollback) en un sistema corresponde a la reversión de un sistema a un punto de restauración tomado anteriormente, permitiendo recuperar un estado previo conocido, ya sea por un fallo de actualización, corrupción de datos u otro motivo, que permite recuperar un estado precio conocido y reducir el tiempo de interrupción del sistema.
 
 \subsection{Persistencia Relacional y Modelado de Datos}
 
@@ -119,7 +119,7 @@ Archivar registros en vez de borrarlos directamente se denomina como Soft Delete
 
 \subsubsection{Mapeo Objeto-Relacional (ORM) y Migraciones Declarativas}
 
-El Mapeo Objeto-Relacional (ORM) consiste en relacionar objetos definidos en un lenguaje orientado a objetos con las tablas de una base de datos relacional. El uso de ORM permite que se trabajen los datos almacenados en las tablas usando clases, objetos y métodos en lugar de escribir comandos SQL directamente. También se hace posible modificar la estructura de las tablas de bases de datos cambiando solamente el código que define la estructura de esa tabla en particular.
+El Mapeo Objeto-Relacional (ORM) consiste en relacionar objetos definidos en un lenguaje orientado a objetos con las tablas de una base de datos relacional \cite{fowler2002}. El uso de ORM permite que se trabajen los datos almacenados en las tablas usando clases, objetos y métodos en lugar de escribir comandos SQL directamente. También se hace posible modificar la estructura de las tablas de bases de datos cambiando solamente el código que define la estructura de esa tabla en particular.
 
 Por medio de estos ORM, es posible modificar tablas en bases de datos sin interactuar directamente con la base de datos y crear una migración, que es un archivo que documenta los cambios a aplicar sobre el esquema de la base de datos, y a medida que se van haciendo cambios al esquema, estas migraciones se van encadenando entre sí, siguiendo el orden de aplicación de estas y pudiendo aplicarlas de forma ordenada a la base de datos con un solo comando, evitando así los riesgos asociados a modificar las tablas de una base de datos manualmente.
 
@@ -139,7 +139,7 @@ Para separar privilegios entre los roles de la organización es importante difer
 
 \subsubsection{Autenticación Basada en Tokens (JWT)}
 
-El estándar RFC 7519 define un JSON Web Token como un mecanismo compacto y autocontenido para transmitir información verificable entre partes como un objeto JSON, compuesto por una Cabecera (Header) que declara su tipo y algoritmo de encriptación, una Carga útil (Payload) que contiene declaraciones sobre la entidad autenticada, y la Firma (Signature) que garantiza la integridad y autenticidad del token frente a alteraciones calculándola con una clave secreta o privada del servidor encargado de autenticar.
+El estándar RFC 7519 \cite{rfc7519} define un JSON Web Token como un mecanismo compacto y autocontenido para transmitir información verificable entre partes como un objeto JSON, que lleva declaraciones (payloads) sobre la entidad asociada.
 
 Adicionalmente, los tokens tienen consideraciones de seguridad asociadas al manejo de estos, como tiempo de expiración, algoritmos de firma simétricos y asimétricos, y métodos de transmisión segura mediante cabeceras HTTP. Una vez se autentica al dueño de este token, el sistema determina qué acciones tiene permitidas sobre los recursos del sistema.
 
@@ -149,7 +149,7 @@ Las Listas de Control de Acceso (ACL) asocian permisos directamente a cada usuar
 
 Comparando estos paradigmas, se observa que al separar los permisos sobre los recursos del sistema, de los usuarios o roles permite reconfigurar los privilegios sin hacer modificaciones fundamentales, ya que se pueden agrupar los permisos previamente definidos en políticas y después asignar estas a diferentes usuarios, sin la necesidad de definir algún permiso nuevo ni hacer un nuevo rol para asignar privilegios a usuarios, evitando así intervenciones en el código fuente y en la disponibilidad de la aplicación.
 
-Si las capacidades asignadas a un usuario solo se guardan en la carga del token JWT al iniciar sesión, cualquier revocación o reducción de privilegios que haga un administrador no tendrá efecto hasta que el token se tenga que renovar o expire, dejando un espacio vulnerable con privilegios desactualizados. Ahora, si en el token JWT solo se guarda la autenticación del sujeto, mientras que un interceptor interno se encarga de autorizar cada consulta de HTTP las capacidades vigentes del usuario, se elimina este espacio de vulnerabilidad. A pesar de que este método de autenticación y autorización lógicamente añade una carga de latencia por cada petición, se asegura la revocación inmediata de privilegios y el bloqueo instantáneo de cuentas desactivadas, priorizando así la seguridad y el cumplimiento sobre la optimización del rendimiento. Adicionalmente, al autorizar cada acción con el intermediario, se hace posible mantener un registro íntegro de cada operación autorizada.
+Si las capacidades asignadas a un usuario solo se guardan en la carga del token JWT al iniciar sesión, cualquier revocación o reducción de privilegios que haga un administrador no tendrá efecto hasta que el token se tenga que renovar o expire, dejando un espacio vulnerable con privilegios desactualizados. Ahora, si en el token JWT solo se guarda la autenticación del sujeto, mientras que un interceptor interno se encarga de autorizar cada consulta de HTTP las capacidades vigentes del usuario, se elimina este espacio de vulnerabilidad, ya que se deja la autorización a la guardia de autorización interna en tiempo real. A pesar de que este método de autenticación y autorización lógicamente añade una carga de latencia por cada petición, se asegura la revocación inmediata de privilegios y el bloqueo instantáneo de cuentas desactivadas, priorizando así la seguridad y el cumplimiento sobre la optimización del rendimiento. Adicionalmente, al autorizar cada acción con el intermediario, se hace posible mantener un registro íntegro de cada operación autorizada.
 
 \subsection{Integridad de Datos y Bitácoras de Auditoría}
 
@@ -157,7 +157,7 @@ Para garantizar que los registros de actividades sean resistentes a alteraciones
 
 \subsubsection{Funciones Hash Criptográficas (SHA-256) y Serialización Canónica}
 
-Para lograr una verificabilidad de los registros almacenados en un sistema hay varias formas. Una de ellas es mediante el uso de criptografía aplicada, que consiste en aplicar un algoritmo matemático para transformar la entrada de una tabla en una cadena de un número determinado de bits dependiente del contenido de la entrada original que es resistente a cambios, única y difícil de reconstruir inversamente. Específicamente, la función hash criptográfica SHA-256 transforma entradas en cadenas de 256 bits, representable en 64 carácteres hexadecimales. Si se modifica un sólo carácter del registro, la cadena de 64 caracteres cambia completamente y ya no es la misma, indicando que hubo un cambio entre que se aplicó el hash hasta que se verificó.
+Para lograr una verificabilidad de los registros almacenados en un sistema hay varias formas. Una de ellas es mediante el uso de criptografía aplicada, que consiste en aplicar un algoritmo matemático para transformar la entrada de una tabla en una cadena de un número determinado de bits dependiente del contenido de la entrada original que es resistente a cambios, única y difícil de reconstruir inversamente. Específicamente, la función hash criptográfica SHA-256 \cite{fips1804} transforma entradas en cadenas de 256 bits, representable en 64 caracteres hexadecimales. Si se modifica un solo carácter del registro, la cadena de 64 caracteres cambia completamente y ya no es la misma, indicando que hubo un cambio entre que se aplicó el hash hasta que se verificó.
 
 La serialización canónica de datos consiste en un proceso de normalización estricta a las entradas que se les va a aplicar un hash mediante el cual los atributos de una entrada se convierten en una representación textual única e inconfundible antes de calcular su hash para evitar problemas de formato a la hora de verificar el hash resultante, como podría ser el problema de un registro horario guardándose en zona horaria UTC-3 mientras que al verificarlo se haga con zona horaria UTC-4, resultando en un falso positivo. Se definen reglas fijas de normalización temporal, de codificación y  delimitadores, y de tratamiento de campos nulos para así evitar problemas al determinar si un hash ha sido modificado o no.
 
@@ -165,6 +165,6 @@ La serialización canónica de datos consiste en un proceso de normalización es
 
 En una estructura de almacenamiento de datos que aplica el principio de solo adición (append-only), los registros históricos no se actualizan ni se eliminan una vez son almacenados, si hay algún error o corrección de una acción posterior, se añade una nueva entrada que lo indique.
 
-Si se incluye el hash de la entrada anterior como un valor inicial conocido (bloque génesis) en el hash de la entrada siguiente y se incluye este nuevo hash en el hash de la entrada siguiente a esta, se crea una cadena de hashes, en donde la modificación de un hash compromete el hash de esa entrada y todas las siguientes, propagando esta incongruencia a lo largo de la tabla para evitar que la eliminación o modificación privilegiada de una entrada sea fácilmente enmendada.
+Si se incluye el hash de la entrada anterior como un valor inicial conocido en el hash de la entrada siguiente y se incluye este nuevo hash en el hash de la entrada siguiente a esta, se crea una cadena de hashes, en donde la modificación de un hash compromete el hash de esa entrada y todas las siguientes, propagando esta incongruencia a lo largo de la tabla para evitar que la eliminación o modificación privilegiada de una entrada sea fácilmente enmendada. Para el primer hash se usa un bloque génesis para armarlo, en ausencia de un hash anterior.
 
-Con estos registros inmutables y el hash aplicado a las entradas, es posible procurar evidencia de alteramiento (tamper-evidence) en las tablas, verificable por un auditor simplemente revisando el hash de la última entrada de la tabla, ya que si una entrada anterior (o esta misma) fue modificada, el hash se mostrará alterado gracias a la cadena previamente definida.
+Con estos registros integros y el hash aplicado a las entradas, es posible procurar evidencia de alteramiento (tamper-evidence) en las tablas, verificable por un auditor simplemente revisando el hash de la última entrada de la tabla, ya que si una entrada anterior (o esta misma) fue modificada, el hash se mostrará alterado gracias a la cadena previamente definida.
