@@ -328,7 +328,7 @@ Para materializar la segregación de funciones evaluada en el Capítulo 4, el si
 
 Para automatizar la operación del sistema en servidores locales sin depender de herramientas externas de orquestación, se implementó un gestor interactivo de ciclo de vida en Bash. Este script administra las credenciales en un archivo protegido (\texttt{.deploy\_config}), mantiene un registro histórico de instantáneas en formato JSON (\texttt{history.json}) y orquesta la instalación limpia desde cero, las actualizaciones encadenadas con respaldo preventivo, la generación de instantáneas atómicas (\texttt{mysqldump} más el directorio \texttt{uploads}) y la reversión ante fallos.
 
-\begin{small}
+\begin{footnotesize}
 \begin{verbatim}
 #!/bin/bash
 
@@ -360,8 +360,7 @@ function setup_config() {
     read -p "5. Nombre de la Base de Datos [cibercompliance_db]: " input_db
     DB_NAME=${input_db:-cibercompliance_db}
 
-    default_jwt=$(head -c 24 /dev/urandom | base64 \
-      | tr -dc 'a-zA-Z0-9' | head -c 32)
+    default_jwt=$(head -c 24 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9' | head -c 32)
     read -p "6. Clave secreta JWT [$default_jwt]: " input_jwt
     JWT_SECRET=${input_jwt:-$default_jwt}
 
@@ -420,10 +419,9 @@ function start_services() {
 # 1. INSTALACION LIMPIA DESDE CERO
 function instalacion_limpia() {
     local target_ref="${1:-$BRANCH_DEFAULT}"
+    local sql_reset="DROP DATABASE IF EXISTS $DB_NAME; CREATE DATABASE $DB_NAME;"
     stop_services
-    mysql_exec -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; \
-      CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 \
-      COLLATE utf8mb4_unicode_ci;"
+    mysql_exec -e "$sql_reset"
     rm -rf "$APP_DIR"
     git clone --branch "$target_ref" --depth 1 "$REPO_URL" "$APP_DIR"
     inject_env
@@ -457,38 +455,39 @@ function actualizar_sistema() {
 # 3. SNAPSHOT ATOMICO (MYSQL + UPLOADS)
 function crear_snapshot() {
     local desc="${1:-Snapshot manual}"
-    local ver_actual=$(jq -r '.version // "1.0.0"' \
-      "$APP_DIR/compliance-backend/package.json")
+    local pkg_file="$APP_DIR/compliance-backend/package.json"
+    local ver_actual=$(jq -r '.version // "1.0.0"' "$pkg_file")
     local fecha_file=$(date '+%Y%m%d_%H%M%S')
     local fecha_json=$(date '+%Y-%m-%d %H:%M:%S')
     local pack_file="snap_v${ver_actual}_${fecha_file}.tar.gz"
+    local sql_dump="$SNAPSHOT_DIR/db_backup.sql"
+    local uploads_dir="$APP_DIR/compliance-backend"
 
-    MYSQL_PWD="$DB_PASS" mysqldump -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" \
-      --single-transaction "$DB_NAME" > "$SNAPSHOT_DIR/db_backup.sql"
-    mkdir -p "$APP_DIR/compliance-backend/uploads"
+    MYSQL_PWD="$DB_PASS" mysqldump -h "$DB_HOST" -P "$DB_PORT" \
+      -u "$DB_USER" --single-transaction "$DB_NAME" > "$sql_dump"
+    mkdir -p "$uploads_dir/uploads"
     tar -czf "$SNAPSHOT_DIR/$pack_file" -C "$SNAPSHOT_DIR" db_backup.sql \
-      -C "$APP_DIR/compliance-backend" uploads
-    rm -f "$SNAPSHOT_DIR/db_backup.sql"
+      -C "$uploads_dir" uploads
+    rm -f "$sql_dump"
 
     local uuid=$(cat /proc/sys/kernel/random/uuid)
-    jq ". += [{\"id\":\"$uuid\", \"version\":\"v$ver_actual\", \
-      \"fecha\":\"$fecha_json\", \"descripcion\":\"$desc\", \
-      \"archivo\":\"$pack_file\", \"eliminado\":false}]" \
-      "$HISTORY_FILE" > tmp.json && mv tmp.json "$HISTORY_FILE"
+    local entry=$(jq -n --arg id "$uuid" --arg ver "v$ver_actual"
+      --arg fec "$fecha_json" --arg desc "$desc" --arg arch "$pack_file"
+      '{id:$id,version:$ver,fecha:$fec,descripcion:$desc,archivo:$arch,eliminado:false}')
+    jq ". += [$entry]" "$HISTORY_FILE" > tmp.json && mv tmp.json "$HISTORY_FILE"
 }
 
 # 4. ROLLBACK A SNAPSHOT ANTERIOR
 function ejecutar_rollback() {
     local target_archivo="$1"
     local temp_restore="$BASE_DIR/temp_restore"
+    local sql_reset="DROP DATABASE IF EXISTS $DB_NAME; CREATE DATABASE $DB_NAME;"
     stop_services
 
     rm -rf "$temp_restore" && mkdir -p "$temp_restore"
     tar -xzf "$SNAPSHOT_DIR/$target_archivo" -C "$temp_restore"
 
-    mysql_exec -e "DROP DATABASE IF EXISTS \`$DB_NAME\`; \
-      CREATE DATABASE \`$DB_NAME\` CHARACTER SET utf8mb4 \
-      COLLATE utf8mb4_unicode_ci;"
+    mysql_exec -e "$sql_reset"
     mysql_exec "$DB_NAME" < "$temp_restore/db_backup.sql"
 
     rm -rf "$APP_DIR/compliance-backend/uploads"
@@ -503,4 +502,4 @@ function ejecutar_rollback() {
     cd "$BASE_DIR" && start_services
 }
 \end{verbatim}
-\end{small}
+\end{footnotesize}
